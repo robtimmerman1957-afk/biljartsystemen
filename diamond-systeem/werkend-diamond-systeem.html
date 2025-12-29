@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e4fa3">
+<meta charset="UTF-8">
+<title>Biljart – Diamondsysteem drieband</title>
+
+<style>
+  body {
+    background: #0b1120;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #e5e7eb;
+  }
+
+  .biljart-wrapper {
+    position: relative;
+    width: 1000px;
+    height: 500px;
+    margin-top: 160px;
+  }
+
+  .band-outer {
+    position: absolute;
+    inset: 0;
+    background: #4b4b4b;
+    border-radius: 18px;
+    padding: 25px;
+    box-sizing: border-box;
+    pointer-events: auto;
+    z-index: 5;
+  }
+
+  .band-inner {
+    width: 100%;
+    height: 100%;
+    background: #9bbcf9;
+    border-radius: 12px;
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+    pointer-events: auto;
+    z-index: 6;
+  }
+
+  .cloth {
+    width: 100%;
+    height: 100%;
+    background: #cfe2ff;
+    border-radius: 6px;
+    pointer-events: none; /* muis gaat naar wrapper/band-outer */
+  }
+
+  .dots {
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 7;
+  }
+
+  .dots-left,
+  .dots-right {
+    flex-direction: column;
+  }
+
+  .dot {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f9fafb;
+  }
+
+  .mid-dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #000000;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .dot-number {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .dot-arrival {
+    position: absolute;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ff2020;
+  }
+
+  .dots-top {
+    top: 12px;
+    left: 45px;
+    right: 45px;
+  }
+  .dots-top .dot-number {
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .dots-top .dot-arrival {
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dots-bottom {
+    bottom: 12px;
+    left: 45px;
+    right: 45px;
+  }
+  .dots-bottom .dot-number {
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .dots-bottom .dot-arrival {
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dots-left {
+    left: 12px;
+    top: 45px;
+    bottom: 45px;
+  }
+  .dots-left .dot-number {
+    left: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .dots-left .dot-arrival {
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .dots-right {
+    right: 12px;
+    top: 45px;
+    bottom: 45px;
+  }
+  .dots-right .dot-number {
+    right: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .dots-right .dot-arrival {
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .label {
+    position: absolute;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    z-index: 3;
+  }
+
+  .label-a { left: -30px; top: 50%; transform: translateY(-50%); }
+  .label-b { top: -30px; left: 50%; transform: translateX(-50%); }
+  .label-c { right: -30px; top: 50%; transform: translateY(-50%); }
+  .label-d { bottom: -30px; left: 50%; transform: translateX(-50%); }
+
+  .controls {
+    position: absolute;
+    top: -90px;
+    left: 0;
+    color: white;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .controls button {
+    font-size: 13px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  #hoverLabel {
+    position: absolute;
+    padding: 2px 4px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #ffffff;
+    font-size: 11px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 20;
+    display: none;
+    white-space: nowrap;
+  }
+
+  #mikpuntBar {
+    margin: 24px 0 40px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  /* === TERUG KNOP === */
+  .terug-btn{
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 16px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 6px;
+    z-index: 2000;
+  }
+  .terug-btn:hover{ background: #1d4ed8; }
+
+</style>
+</head>
+<body>
+
+<!-- TERUG NAAR UITLEG -->
+<a class="terug-btn" href="diamond-systeem.html">← Terug naar Diamond-systeem</a>
+
+
+<div class="biljart-wrapper">
+
+  <div class="band-outer">
+    <div class="band-inner">
+      <div class="cloth"></div>
+    </div>
+  </div>
+
+  <!-- LINKER KORTE BAND (A) – s5..s1 -->
+  <div class="dots dots-left">
+    <div class="dot">
+      <span class="dot-number"></span>
+      <span class="dot-arrival">20</span> <!-- s5 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">90</span>
+      <span class="dot-arrival">30</span> <!-- s4 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">70</span>
+      <span class="dot-arrival">50</span> <!-- s3 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">60</span>
+      <span class="dot-arrival">80</span> <!-- s2 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">50</span>
+      <span class="dot-arrival"></span>   <!-- s1 -->
+    </div>
+  </div>
+
+  <!-- BOVENBAND (B) – s6..s14 -->
+  <div class="dots dots-top">
+    <div class="dot">
+      <span class="dot-number"></span>
+      <span class="dot-arrival"></span>   <!-- s6 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">90</span>
+      <span class="dot-arrival">10</span> <!-- s7 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">70</span>
+      <span class="dot-arrival">0</span>  <!-- s8 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">50</span>
+      <span class="dot-arrival"></span>   <!-- s9 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">40</span>
+      <span class="dot-arrival"></span>   <!-- s10 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">30</span>
+      <span class="dot-arrival"></span>   <!-- s11 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">20</span>
+      <span class="dot-arrival"></span>   <!-- s12 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">10</span>
+      <span class="dot-arrival"></span>   <!-- s13 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">0</span>
+      <span class="dot-arrival"></span>   <!-- s14 -->
+    </div>
+  </div>
+
+  <!-- RECHTER KORTE BAND (C) – s15..s19 (geen waardes nodig) -->
+  <div class="dots dots-right">
+    <div class="dot"><span class="dot-number"></span><span class="dot-arrival"></span></div>
+    <div class="dot"><span class="dot-number"></span><span class="dot-arrival"></span></div>
+    <div class="dot"><span class="dot-number"></span><span class="dot-arrival"></span></div>
+    <div class="dot"><span class="dot-number"></span><span class="dot-arrival"></span></div>
+    <div class="dot"><span class="dot-number"></span><span class="dot-arrival"></span></div>
+  </div>
+
+  <!-- ONDERBAND (D) – s28..s20 -->
+  <div class="dots dots-bottom">
+    <div class="dot">
+      <span class="dot-number">50</span>
+      <span class="dot-arrival"></span>   <!-- s28 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">45</span>
+      <span class="dot-arrival"></span>   <!-- s27 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">40</span>
+      <span class="dot-arrival">80</span> <!-- s26 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">35</span>
+      <span class="dot-arrival">60</span> <!-- s25 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">30</span>
+      <span class="dot-arrival">40</span> <!-- s24 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">25</span>
+      <span class="dot-arrival">30</span> <!-- s23 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number">20</span>
+      <span class="dot-arrival">20</span> <!-- s22 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number"></span>
+      <span class="dot-arrival">10</span> <!-- s21 -->
+    </div>
+    <div class="dot">
+      <span class="dot-number"></span>
+      <span class="dot-arrival">0</span>  <!-- s20 -->
+    </div>
+  </div>
+
+  <div class="label label-a">A</div>
+  <div class="label label-b">B</div>
+  <div class="label label-c">C</div>
+  <div class="label label-d">D</div>
+
+  <div class="controls">
+    <button id="resetBtn">Reset</button>
+    <span style="font-size:20px; opacity:0.8;">
+      1e klik op de buitenrand van A of D = Vertrek • 2e klik binnen (laken/binnenband) = Aankomst
+    </span>
+  </div>
+
+  <canvas id="overlay" width="1000" height="500"></canvas>
+  <div id="hoverLabel"></div>
+
+</div>
+
+<div id="mikpuntBar">Richtpunt = ?   Vertrek = ?   Aankomst = ?</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var table   = document.querySelector('.biljart-wrapper');
+  var bandOuter = document.querySelector('.band-outer');
+  var overlay = document.getElementById('overlay');
+  var ctx     = overlay.getContext('2d');
+  var hoverLabel = document.getElementById('hoverLabel');
+  var mikpuntBar = document.getElementById('mikpuntBar');
+  var resetBtn   = document.getElementById('resetBtn');
+
+  var TABLE_WIDTH  = 1000;
+  var TABLE_HEIGHT = 500;
+  var OUTER_PAD = 25;
+  var INNER_PAD = 20;
+
+  var CLOTH_LEFT   = OUTER_PAD + INNER_PAD;                // 45
+  var CLOTH_TOP    = OUTER_PAD + INNER_PAD;                // 45
+  var CLOTH_RIGHT  = TABLE_WIDTH  - OUTER_PAD - INNER_PAD; // 955
+  var CLOTH_BOTTOM = TABLE_HEIGHT - OUTER_PAD - INNER_PAD; // 455
+
+  var CLOTH_WIDTH  = CLOTH_RIGHT - CLOTH_LEFT;   // 910
+  var CLOTH_HEIGHT = CLOTH_BOTTOM - CLOTH_TOP;   // 410
+
+  var WOOD_LEFT   = OUTER_PAD;
+  var WOOD_TOP    = OUTER_PAD;
+  var WOOD_RIGHT  = TABLE_WIDTH  - OUTER_PAD;
+  var WOOD_BOTTOM = TABLE_HEIGHT - OUTER_PAD;
+
+  var BALL_R = 10;
+
+  // Geen extra hoek-effect meer: effect zit in diamond-waardes
+  var EFFECT_ANGLE_DEG = 12;
+  var EFFECT_ANGLE_RAD = EFFECT_ANGLE_DEG * Math.PI / 180;
+
+  var diamondDeparture = {};
+  var diamondArrival   = {};
+
+  var vertrekValue   = null;
+  var vertrekSide    = null;   // 'left' of 'bottom'
+  var vertrekN       = null;
+  var vertrekPos     = null;
+
+  var aankomstValue  = null;
+  var aankomstSide   = null;
+  var aankomstPos    = null;
+  var aankomstN      = null;
+
+  var vertrekFixed   = false;
+  var aankomstFixed  = false;
+
+  var mikpuntValue   = null;
+  var mikpuntPos     = null;
+
+  function bandRange(side) {
+    if (side === 'left')   return {min:1,  max:5};
+    if (side === 'top')    return {min:6,  max:14};
+    if (side === 'right')  return {min:15, max:19};
+    if (side === 'bottom') return {min:20, max:28};
+    return {min:1, max:28};
+  }
+
+  function clampNForSide(side, nReal) {
+    var r = bandRange(side);
+    if (nReal < r.min) nReal = r.min;
+    if (nReal > r.max) nReal = r.max;
+    return nReal;
+  }
+
+  function clothPosFromN(side, nReal) {
+    nReal = clampNForSide(side, nReal);
+    var x, y, t;
+    if (side === 'left') {
+      t = (nReal - 1) / 4;
+      if (t < 0) t = 0; if (t > 1) t = 1;
+      x = CLOTH_LEFT;
+      y = CLOTH_BOTTOM - t * CLOTH_HEIGHT;
+    } else if (side === 'top') {
+      t = (nReal - 6) / 8;
+      if (t < 0) t = 0; if (t > 1) t = 1;
+      x = CLOTH_LEFT + t * CLOTH_WIDTH;
+      y = CLOTH_TOP;
+    } else if (side === 'right') {
+      t = (nReal - 15) / 4;
+      if (t < 0) t = 0; if (t > 1) t = 1;
+      x = CLOTH_RIGHT;
+      y = CLOTH_TOP + t * CLOTH_HEIGHT;
+    } else if (side === 'bottom') {
+      t = (nReal - 20) / 8;
+      if (t < 0) t = 0; if (t > 1) t = 1;
+      x = CLOTH_RIGHT - t * CLOTH_WIDTH;
+      y = CLOTH_BOTTOM;
+    } else {
+      x = (CLOTH_LEFT + CLOTH_RIGHT)/2;
+      y = (CLOTH_TOP + CLOTH_BOTTOM)/2;
+    }
+    return { x:x, y:y };
+  }
+
+  function initDiamondValues() {
+    var dotsLeft   = document.querySelectorAll('.dots-left .dot');
+    var dotsTop    = document.querySelectorAll('.dots-top .dot');
+    var dotsRight  = document.querySelectorAll('.dots-right .dot');
+    var dotsBottom = document.querySelectorAll('.dots-bottom .dot');
+
+    function parseVal(el) {
+      if (!el) return null;
+      var txt = el.textContent.trim();
+      if (!txt) return null;
+      var v = parseFloat(txt.replace(',', '.'));
+      return isNaN(v) ? null : v;
+    }
+
+    // LEFT: 5,4,3,2,1
+    dotsLeft.forEach(function(dot, idx) {
+      var n;
+      if (idx === 0) n = 5;
+      else if (idx === 1) n = 4;
+      else if (idx === 2) n = 3;
+      else if (idx === 3) n = 2;
+      else if (idx === 4) n = 1;
+      var depEl = dot.querySelector('.dot-number');
+      var arrEl = dot.querySelector('.dot-arrival');
+      diamondDeparture[n] = parseVal(depEl);
+      diamondArrival[n]   = parseVal(arrEl);
+    });
+
+    // TOP: 6..14
+    dotsTop.forEach(function(dot, idx) {
+      var n = 6 + idx;
+      var depEl = dot.querySelector('.dot-number');
+      var arrEl = dot.querySelector('.dot-arrival');
+      diamondDeparture[n] = parseVal(depEl);
+      diamondArrival[n]   = parseVal(arrEl);
+    });
+
+    // RIGHT: 15..19
+    dotsRight.forEach(function(dot, idx) {
+      var n = 15 + idx;
+      var depEl = dot.querySelector('.dot-number');
+      var arrEl = dot.querySelector('.dot-arrival');
+      diamondDeparture[n] = parseVal(depEl);
+      diamondArrival[n]   = parseVal(arrEl);
+    });
+
+    // BOTTOM: 28..20
+    dotsBottom.forEach(function(dot, idx) {
+      var n;
+      if      (idx === 0) n = 28;
+      else if (idx === 1) n = 27;
+      else if (idx === 2) n = 26;
+      else if (idx === 3) n = 25;
+      else if (idx === 4) n = 24;
+      else if (idx === 5) n = 23;
+      else if (idx === 6) n = 22;
+      else if (idx === 7) n = 21;
+      else if (idx === 8) n = 20;
+      var depEl = dot.querySelector('.dot-number');
+      var arrEl = dot.querySelector('.dot-arrival');
+      diamondDeparture[n] = parseVal(depEl);
+      diamondArrival[n]   = parseVal(arrEl);
+    });
+  }
+
+  initDiamondValues();
+
+  function interpolatedValue(map, side, nReal) {
+    nReal = clampNForSide(side, nReal);
+    var r = bandRange(side);
+    var n0 = Math.floor(nReal);
+    var n1 = Math.ceil(nReal);
+    if (n0 < r.min) n0 = r.min;
+    if (n1 > r.max) n1 = r.max;
+
+    if (n0 === n1) {
+      return map[n0] != null ? map[n0] : null;
+    }
+    var v0 = map[n0];
+    var v1 = map[n1];
+    var f  = (nReal - n0) / (n1 - n0);
+
+    if (v0 != null && v1 != null) {
+      return v0 + (v1 - v0) * f;
+    } else if (v0 != null) {
+      return v0;
+    } else if (v1 != null) {
+      return v1;
+    }
+    return null;
+  }
+
+  // === HOVER-EXTENSIES / WAARDE-FUNCTIES ===
+  // Vertrek band A (linker band): boven 90 doorlopen tot aan het mid-dot (tussen diamond 90 en de volgende)
+  function vertrekHoverValue_ExtA(proj) {
+    if (proj.side !== 'left') return null;
+
+    // Bestaande waarde op/onder diamond 90 (n <= 4) blijft zoals het was
+    if (proj.n <= 4) return interpolatedValue(diamondDeparture, 'left', proj.n);
+
+    // Alleen tot het mid-dot tussen n=4 en n=5 (dus tot n=4.5)
+    var nUse = proj.n;
+    if (nUse > 4.5) nUse = 4.5;
+
+    // 4.0 -> 90  en  4.5 -> 120  (30 delen)
+    var t = (nUse - 4) / 0.5; // 0..1
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    return 90 + 30 * t;
+  }
+
+
+  // Bovenband B (vertrek-hover): links van diamond 90 doorlopen tot mid-dot (90 -> 120)
+  // diamond 90 staat op n=7, mid-dot tussen n=6 en n=7 is n=6.5
+  function vertrekHoverValue_ExtB(proj) {
+    if (proj.side !== 'top') return null;
+    if (proj.n >= 7) return null; // normale logica vanaf diamond 90 naar rechts
+
+    // alleen tot mid-dot (n=6.5); verder richting hoek blijft op 120 staan
+    var nUse = proj.n;
+    if (nUse < 6.5) nUse = 6.5;
+
+    // 7.0 -> 90  en  6.5 -> 120  (30 delen)
+    var t = (7 - nUse) / 0.5; // 0..1
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    return 90 + 30 * t;
+  }
+
+  // Aankomst band B (bovenband): hoeksegment (links) doorlopen tot hoek-diamond
+  // n=7 heeft 10, hoek-diamond n=6 is 20  => lineair tussen 6..7
+  function aankomstValue_ExtB(proj) {
+    if (proj.side !== 'top') return null;
+    if (proj.n < 6 || proj.n > 7) return null;
+
+    var t = (proj.n - 6); // 0..1
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    return 20 - 10 * t; // n=6 =>20, n=7 =>10
+  }
+
+  // Centrale aankomst-waarde: extensie op B-hoek, anders standaard interpolatie
+  function getAankomstValue(proj) {
+    var vB = aankomstValue_ExtB(proj);
+    if (vB != null) return vB;
+    return interpolatedValue(diamondArrival, proj.side, proj.n);
+  }
+
+  function projectToBand(x, y) {
+    if (x < WOOD_LEFT) x = WOOD_LEFT;
+    if (x > WOOD_RIGHT) x = WOOD_RIGHT;
+    if (y < WOOD_TOP) y = WOOD_TOP;
+    if (y > WOOD_BOTTOM) y = WOOD_BOTTOM;
+
+    var dLeft   = Math.abs(x - WOOD_LEFT);
+    var dRight  = Math.abs(x - WOOD_RIGHT);
+    var dTop    = Math.abs(y - WOOD_TOP);
+    var dBottom = Math.abs(y - WOOD_BOTTOM);
+
+    var side = 'top';
+    var dMin = dTop;
+
+    if (dLeft < dMin)  { dMin = dLeft;  side = 'left'; }
+    if (dRight < dMin) { dMin = dRight; side = 'right'; }
+    if (dBottom < dMin){ dMin = dBottom;side = 'bottom'; }
+
+    var px = x;
+    var py = y;
+    var n  = 0;
+
+    if (side === 'top') {
+      py = WOOD_TOP;
+      var tTop = (x - CLOTH_LEFT) / CLOTH_WIDTH;
+      n = 6 + 8 * tTop;
+    } else if (side === 'bottom') {
+      py = WOOD_BOTTOM;
+      var tBot = (CLOTH_RIGHT - x) / CLOTH_WIDTH;
+      n = 20 + 8 * tBot;
+    } else if (side === 'left') {
+      px = WOOD_LEFT;
+      var tLeft = (CLOTH_BOTTOM - y) / CLOTH_HEIGHT;
+      n = 1 + 4 * tLeft;
+    } else if (side === 'right') {
+      px = WOOD_RIGHT;
+      var tRight = (y - CLOTH_TOP) / CLOTH_HEIGHT;
+      n = 15 + 4 * tRight;
+    }
+
+    return { x: px, y: py, n: n, side: side };
+  }
+
+  function projectToClothEdge(x, y) {
+    if (x < CLOTH_LEFT) x = CLOTH_LEFT;
+    if (x > CLOTH_RIGHT) x = CLOTH_RIGHT;
+    if (y < CLOTH_TOP) y = CLOTH_TOP;
+    if (y > CLOTH_BOTTOM) y = CLOTH_BOTTOM;
+
+    var dLeft   = Math.abs(x - CLOTH_LEFT);
+    var dRight  = Math.abs(x - CLOTH_RIGHT);
+    var dTop    = Math.abs(y - CLOTH_TOP);
+    var dBottom = Math.abs(y - CLOTH_BOTTOM);
+
+    var side = 'top';
+    var dMin = dTop;
+
+    if (dLeft < dMin)  { dMin = dLeft;  side = 'left'; }
+    if (dRight < dMin) { dMin = dRight; side = 'right'; }
+    if (dBottom < dMin){ dMin = dBottom;side = 'bottom'; }
+
+    var px = x;
+    var py = y;
+    var n  = 0;
+
+    if (side === 'top') {
+      py = CLOTH_TOP;
+      var tTop = (x - CLOTH_LEFT) / CLOTH_WIDTH;
+      n = 6 + 8 * tTop;
+    } else if (side === 'bottom') {
+      py = CLOTH_BOTTOM;
+      var tBot = (CLOTH_RIGHT - x) / CLOTH_WIDTH;
+      n = 20 + 8 * tBot;
+    } else if (side === 'left') {
+      px = CLOTH_LEFT;
+      var tLeft = (CLOTH_BOTTOM - y) / CLOTH_HEIGHT;
+      n = 1 + 4 * tLeft;
+    } else if (side === 'right') {
+      px = CLOTH_RIGHT;
+      var tRight = (y - CLOTH_TOP) / CLOTH_HEIGHT;
+      n = 15 + 4 * tRight;
+    }
+
+    return { x: px, y: py, n: n, side: side };
+  }
+
+  function updateMikpuntBar() {
+    var txt = 'Richtpunt = ';
+    if (vertrekFixed && aankomstFixed) {
+      txt += (mikpuntValue != null ? mikpuntValue.toFixed(1) : '?');
+    } else {
+      txt += '?';
+    }
+    txt += '   Vertrek = '  + (vertrekValue  != null ? vertrekValue.toFixed(1)  : '?');
+    txt += '   Aankomst = ' + (aankomstValue != null ? aankomstValue.toFixed(1) : '?');
+    mikpuntBar.textContent = txt;
+  }
+
+  function resetAll() {
+    vertrekValue   = null;
+    vertrekSide    = null;
+    vertrekN       = null;
+    vertrekPos     = null;
+    vertrekFixed   = false;
+
+    aankomstValue  = null;
+    aankomstSide   = null;
+    aankomstPos    = null;
+    aankomstN      = null;
+    aankomstFixed  = false;
+
+    mikpuntValue   = null;
+    mikpuntPos     = null;
+
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    updateMikpuntBar();
+  }
+
+  resetAll();
+
+  // HOVER & KLIK BUITENBAND (VERTREK)
+  bandOuter.addEventListener('mousemove', function (e) {
+    var r = table.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    var y = e.clientY - r.top;
+
+    // binnen laken? geen V-hover
+    if (x >= CLOTH_LEFT && x <= CLOTH_RIGHT && y >= CLOTH_TOP && y <= CLOTH_BOTTOM) {
+      return;
+    }
+
+    var proj = projectToBand(x, y);
+
+    var val;
+    // Linker band A: boven 90 doorlopen tot mid-dot (90 -> 120)
+    var vExtA = vertrekHoverValue_ExtA(proj);
+    // Bovenband B: links van diamond 90 doorlopen tot mid-dot (90 -> 120)
+    var vExtB = vertrekHoverValue_ExtB(proj);
+
+    if (vExtA != null) val = vExtA;
+    else if (vExtB != null) val = vExtB;
+    else val = interpolatedValue(diamondDeparture, proj.side, proj.n);
+
+    if (val != null) {
+      hoverLabel.style.display = 'block';
+      hoverLabel.textContent = 'V ' + val.toFixed(1);
+    } else {
+      hoverLabel.style.display = 'none';
+      return;
+    }
+
+    var offsetX = 0, offsetY = 0;
+    if (proj.side === 'top')    { offsetX = -14; offsetY = -18; }
+    if (proj.side === 'bottom') { offsetX = -14; offsetY = 6;   }
+    if (proj.side === 'left')   { offsetX = -32; offsetY = -6;  }
+    if (proj.side === 'right')  { offsetX = 6;   offsetY = -6;  }
+
+    hoverLabel.style.left = (proj.x + offsetX) + 'px';
+    hoverLabel.style.top  = (proj.y + offsetY) + 'px';
+  });
+
+  bandOuter.addEventListener('mouseleave', function(){
+    hoverLabel.style.display = 'none';
+  });
+
+  bandOuter.addEventListener('click', function(e){
+    if (vertrekFixed) return;
+
+    var r = table.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    var y = e.clientY - r.top;
+
+    if (x >= CLOTH_LEFT && x <= CLOTH_RIGHT && y >= CLOTH_TOP && y <= CLOTH_BOTTOM) {
+      return;
+    }
+
+    var proj = projectToBand(x, y);
+
+    if (proj.side !== 'left' && proj.side !== 'bottom') return;
+
+    var val;
+
+    // Linker band A: boven 90 doorlopen tot mid-dot (90 -> 120)
+    if (proj.side === 'left') {
+      // cap tot het mid-dot (n=4.5)
+      var projUse = { side: 'left', n: proj.n };
+      if (projUse.n > 4.5) projUse.n = 4.5;
+      var vExtA = vertrekHoverValue_ExtA(projUse);
+      if (vExtA != null) {
+        val = vExtA;
+        // gebruik dezelfde n voor positie (tot max 4.5)
+        proj.n = projUse.n;
+      } else {
+        val = interpolatedValue(diamondDeparture, proj.side, proj.n);
+      }
+    } else {
+      val = interpolatedValue(diamondDeparture, proj.side, proj.n);
+    }
+
+    if (val == null) return;
+
+    vertrekValue = val;
+    vertrekSide  = proj.side;
+    vertrekN     = proj.n;
+    vertrekPos   = clothPosFromN(vertrekSide, vertrekN);
+    vertrekFixed = true;
+
+    updateMikpuntBar();
+    computeMikpuntEnLijn();
+  });
+
+  // HOVER & KLIK BINNEN (laken/binnenband) = AANKOMST
+  table.addEventListener('mousemove', function(e){
+    var r = table.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    var y = e.clientY - r.top;
+
+    if (x < CLOTH_LEFT || x > CLOTH_RIGHT || y < CLOTH_TOP || y > CLOTH_BOTTOM) {
+      return;
+    }
+
+    var proj = projectToClothEdge(x, y);
+    var val  = getAankomstValue(proj);
+    if (val != null) {
+      hoverLabel.style.display = 'block';
+      hoverLabel.textContent = 'A ' + val.toFixed(1);
+    } else {
+      hoverLabel.style.display = 'none';
+      return;
+    }
+
+    var offsetX = 0, offsetY = 0;
+    if (proj.side === 'top')    { offsetX = -14; offsetY = 6;   }
+    if (proj.side === 'bottom') { offsetX = -14; offsetY = -18; }
+    if (proj.side === 'left')   { offsetX = 6;   offsetY = -6;  }
+    if (proj.side === 'right')  { offsetX = -32; offsetY = -6;  }
+
+    hoverLabel.style.left = (proj.x + offsetX) + 'px';
+    hoverLabel.style.top  = (proj.y + offsetY) + 'px';
+  });
+
+  table.addEventListener('mouseleave', function(){
+    hoverLabel.style.display = 'none';
+  });
+
+  table.addEventListener('click', function(e){
+    if (aankomstFixed) return;
+
+    var r = table.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    var y = e.clientY - r.top;
+
+    if (x < CLOTH_LEFT || x > CLOTH_RIGHT || y < CLOTH_TOP || y > CLOTH_BOTTOM) {
+      return;
+    }
+
+    var proj = projectToClothEdge(x, y);
+    var val  = getAankomstValue(proj);
+    if (val == null) return;
+
+    aankomstValue = val;
+    aankomstSide  = proj.side;
+    aankomstN     = proj.n;
+    aankomstPos   = { x: proj.x, y: proj.y };
+    aankomstFixed = true;
+
+    updateMikpuntBar();
+    computeMikpuntEnLijn();
+  });
+
+  function findValueOnTop(targetValue) {
+    var steps = 400;
+    var bestDiff = Infinity;
+    var bestPos  = null;
+
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      var nReal = 6 + 8 * t;
+      var x = CLOTH_LEFT + t * CLOTH_WIDTH;
+      var y = CLOTH_TOP;
+
+      var v = interpolatedValue(diamondDeparture, 'top', nReal);
+      if (v == null) continue;
+
+      var diff = Math.abs(v - targetValue);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestPos  = { x:x, y:y, n:nReal };
+      }
+    }
+    return bestPos;
+  }
+
+  function computeMikpuntEnLijn() {
+    if (!vertrekFixed || !aankomstFixed) return;
+
+    // Guard: diamond systeem niet meer toepasbaar bij vertrek <= 25
+    if (vertrekValue <= 25) {
+      mikpuntValue = null;
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+      mikpuntBar.textContent = 'diamond systeem niet meer toepasbaar';
+      return;
+    }
+    mikpuntValue = vertrekValue - aankomstValue;
+
+    // Correctie op M op basis van vertrek (eenmalig toepassen)
+    var corr = 0;
+    if (vertrekValue >= 25 && vertrekValue < 30) corr = 7;
+    else if (vertrekValue >= 30 && vertrekValue < 35) corr = 4;
+    else if (vertrekValue >= 35 && vertrekValue < 40) corr = 3;
+    else if (vertrekValue >= 40 && vertrekValue < 40.5) corr = 2;
+    else if (vertrekValue >= 40.5 && vertrekValue < 45) corr = 1;
+
+    mikpuntValue = mikpuntValue - corr;
+    updateMikpuntBar();
+
+    mikpuntPos = findValueOnTop(mikpuntValue);
+    if (!mikpuntPos) {
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+      return;
+    }
+
+    var path = buildThreeCushionPath();
+    drawThreeCushionPath(path);
+  }
+
+  function normalize(v) {
+    var len = Math.sqrt(v.x*v.x + v.y*v.y);
+    if (len === 0) return {x:0,y:0};
+    return {x: v.x/len, y: v.y/len};
+  }
+
+  function reflect(v, nx, ny) {
+    var dot = v.x*nx + v.y*ny;
+    return {
+      x: v.x - 2*dot*nx,
+      y: v.y - 2*dot*ny
+    };
+  }
+
+  function rotate(v, angle) {
+    if (angle === 0) return {x:v.x, y:v.y};
+    var c = Math.cos(angle);
+    var s = Math.sin(angle);
+    return {
+      x: v.x*c - v.y*s,
+      y: v.x*s + v.y*c
+    };
+  }
+
+  function intersectWithSide(p0, v, side) {
+    var t, x, y;
+
+    if (side === 'top') {
+      if (v.y >= 0) return null;
+      t = (CLOTH_TOP - p0.y) / v.y;
+      if (t <= 0) return null;
+      x = p0.x + t*v.x;
+      if (x < CLOTH_LEFT || x > CLOTH_RIGHT) return null;
+      return { x:x, y:CLOTH_TOP };
+    }
+    if (side === 'bottom') {
+      if (v.y <= 0) return null;
+      t = (CLOTH_BOTTOM - p0.y) / v.y;
+      if (t <= 0) return null;
+      x = p0.x + t*v.x;
+      if (x < CLOTH_LEFT || x > CLOTH_RIGHT) return null;
+      return { x:x, y:CLOTH_BOTTOM };
+    }
+    if (side === 'left') {
+      if (v.x >= 0) return null;
+      t = (CLOTH_LEFT - p0.x) / v.x;
+      if (t <= 0) return null;
+      y = p0.y + t*v.y;
+      if (y < CLOTH_TOP || y > CLOTH_BOTTOM) return null;
+      return { x:CLOTH_LEFT, y:y };
+    }
+    if (side === 'right') {
+      if (v.x <= 0) return null;
+      t = (CLOTH_RIGHT - p0.x) / v.x;
+      if (t <= 0) return null;
+      y = p0.y + t*v.y;
+      if (y < CLOTH_TOP || y > CLOTH_BOTTOM) return null;
+      return { x:CLOTH_RIGHT, y:y };
+    }
+    return null;
+  }
+
+  function buildThreeCushionPath() {
+    if (!vertrekPos || !mikpuntPos || !aankomstPos || !aankomstSide) return null;
+
+    var eps = BALL_R;
+
+    var start = { x: vertrekPos.x, y: vertrekPos.y };
+    if (vertrekSide === 'left')   start.x = CLOTH_LEFT   + eps;
+    if (vertrekSide === 'bottom') start.y = CLOTH_BOTTOM - eps;
+
+    var B = { x: mikpuntPos.x, y: CLOTH_TOP + eps };
+
+    var v0 = normalize({x: B.x - start.x, y: B.y - start.y});
+
+    // B: reflectie (top, normale 0,-1)
+    var v1 = reflect(v0, 0, -1);
+    v1 = normalize(rotate(v1, -EFFECT_ANGLE_RAD)); // hier 0 rad
+
+    // B -> C (rechtsband)
+    var tC = (CLOTH_RIGHT - eps - B.x) / v1.x;
+    if (tC <= 0) return [start, B];
+    var C = { x: CLOTH_RIGHT - eps, y: B.y + tC*v1.y };
+
+    // C: reflectie (right, normale 1,0)
+    var v2 = reflect(v1, 1, 0);
+    v2 = normalize(rotate(v2, -EFFECT_ANGLE_RAD)); // 0 rad
+
+    // C -> D (onderband)
+    var tD = (CLOTH_BOTTOM - eps - C.y) / v2.y;
+    if (tD <= 0) return [start, B, C];
+    var D = { x: C.x + tD*v2.x, y: CLOTH_BOTTOM - eps };
+
+    // D = exacte aankomstwaarde (1-op-1) geprojecteerd op band D (diamondArrival bottom), fallback: loodrecht onder C
+    (function(){
+      var steps = 400;
+      var bestDiff = Infinity;
+      var bestX = null;
+
+      for (var i = 0; i <= steps; i++) {
+        var tt = i / steps;
+        var nRealB = 20 + 8 * tt; // bottom: 20..28
+        var xB = CLOTH_RIGHT - tt * CLOTH_WIDTH;
+
+        var vB = interpolatedValue(diamondArrival, 'bottom', nRealB);
+        if (vB == null) continue;
+
+        var diff = Math.abs(vB - aankomstValue);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestX = xB;
+        }
+      }
+
+      if (bestX != null) {
+        D.x = bestX;
+      } else {
+        D.x = C.x;
+        if (D.x < CLOTH_LEFT + eps) D.x = CLOTH_LEFT + eps;
+        if (D.x > CLOTH_RIGHT - eps) D.x = CLOTH_RIGHT - eps;
+      }
+    })();
+
+    // === NA BAND D: altijd rechtstreeks naar het aangeklikte aankomstpunt ===
+    // Geen extra reflectie of intersectie-logica meer; aankomst is heilig.
+    var end = { x: aankomstPos.x, y: aankomstPos.y };
+
+    return [start, B, C, D, end];
+  }
+
+  function drawThreeCushionPath(path) {
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    if (!path || path.length < 2) return;
+
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    for (var i = 1; i < path.length; i++) {
+      ctx.lineTo(path[i].x, path[i].y);
+    }
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+    ctx.stroke();
+
+    function mark(p, color) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, Math.PI*2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    if (path[0]) mark(path[0], '#00ff00');                    // vertrek
+    if (mikpuntPos) mark({x:mikpuntPos.x, y:CLOTH_TOP+BALL_R}, '#ffff00'); // mikpunt
+    if (aankomstPos) mark(aankomstPos, '#ff0000');            // aankomst
+  }
+
+  resetBtn.addEventListener('click', function(){
+    resetAll();
+  });
+
+  function createMidDots() {
+    // Verwijder bestaande mid-dots (overal)
+    document.querySelectorAll('.mid-dot').forEach(function(el){ el.remove(); });
+
+    var dotContainers = document.querySelectorAll('.dots');
+
+    dotContainers.forEach(function(container){
+      var dots = container.querySelectorAll('.dot');
+      if (dots.length < 2) return;
+
+      var cRect = container.getBoundingClientRect();
+
+      for (var i = 0; i < dots.length - 1; i++) {
+        var d1 = dots[i].getBoundingClientRect();
+        var d2 = dots[i+1].getBoundingClientRect();
+
+        // midden tussen de 2 dot-centra, relatief aan de container
+        var midX = ((d1.left + d1.width/2) + (d2.left + d2.width/2)) / 2 - cRect.left;
+        var midY = ((d1.top  + d1.height/2) + (d2.top  + d2.height/2)) / 2 - cRect.top;
+
+        var m = document.createElement('div');
+        m.className = 'mid-dot';
+        m.style.left = (midX - 3) + 'px'; // 6px / 2
+        m.style.top  = (midY - 3) + 'px';
+        container.appendChild(m);
+      }
+    });
+  }
+
+  // Init + resize (voor schaal/positie veranderingen)
+  setTimeout(createMidDots, 0);
+  window.addEventListener('resize', function(){
+    // debounce niet nodig: klein aantal elementen
+    createMidDots();
+  });
+});
+</script>
+
+</body>
+</html>

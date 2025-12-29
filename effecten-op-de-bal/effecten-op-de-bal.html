@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e4fa3">
+<meta charset="utf-8">
+<title>Biljartbal met klokmarkeringen</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+  canvas {
+    width: min(92vw, 900px);
+    height: auto;
+    display: block;
+  }
+
+  .caption{
+    color: rgba(255,255,255,0.85);
+    font: 600 90px system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    letter-spacing: 0.2px;
+    user-select: none;
+    margin-top: -100px;
+  }
+
+
+  /* Terug knop */
+  .terug-btn{
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    font: 600 16px system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    border-radius: 8px;
+    z-index: 2000;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.35);
+  }
+  .terug-btn:hover{ background:#1d4ed8; }
+
+</style>
+</head>
+<body>
+
+<a class="terug-btn" href="../index.html">← Terug naar menu</a>
+
+
+<canvas id="c"></canvas>
+
+<div class="caption">effecten op de bal</div>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  const size = Math.min(window.innerWidth * 0.95, 950);
+  const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+  canvas.style.width = size + "px";
+  canvas.style.height = size + "px";
+  canvas.width = Math.floor(size * dpr);
+  canvas.height = Math.floor(size * dpr);
+
+  draw();
+}
+
+function draw() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h / 2;
+  const r  = w * 0.42; // iets kleiner
+
+  // ===== BAL =====
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+
+  const grad = ctx.createRadialGradient(
+    cx - r * 0.45, cy - r * 0.55, r * 0.08,
+    cx, cy, r * 1.05
+  );
+  grad.addColorStop(0, "#fffdf6");
+  grad.addColorStop(0.55, "#efe9d8");
+  grad.addColorStop(1, "#cfc6ae");
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  ctx.restore();
+
+  // Rand
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,255,255,0.15)";
+  ctx.lineWidth = Math.max(1, r * 0.01);
+  ctx.stroke();
+
+  drawMarks(cx, cy, r);
+}
+
+function drawMarks(cx, cy, r) {
+  ctx.fillStyle = "#000";
+  ctx.font = `800 ${Math.round(r * 0.12)}px system-ui, Arial`;
+  ctx.textBaseline = "middle";
+
+  const dotR = r * 0.036;
+  const sideOffset  = r * 0.065;
+  const aboveOffset = r * 0.075;
+
+  const marks = [
+    { hour: 12, label: "0", mode: "above" },
+    { hour: 1,  label: "1", mode: "side"  },
+    { hour: 2,  label: "2", mode: "side"  },
+    { hour: 3,  label: "3", mode: "side"  },
+    { hour: 4,  label: "4", mode: "side"  },
+  ];
+
+  for (const m of marks) {
+    const angle = ((m.hour % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+
+    // 0 en 1 iets dichter bij de rand
+    const localRadius =
+      (m.hour === 12 || m.hour === 1)
+        ? r * 0.94
+        : r * 0.86;
+
+    const x = cx + Math.cos(angle) * localRadius;
+    const y = cy + Math.sin(angle) * localRadius * 0.80;
+
+    // stip
+    ctx.beginPath();
+    ctx.arc(x, y, dotR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (m.mode === "above") {
+      ctx.textAlign = "center";
+      ctx.fillText(m.label, x, y - aboveOffset);
+    } else {
+      const tx = x + Math.cos(angle) * sideOffset;
+      const ty = y + Math.sin(angle) * sideOffset * 0.6;
+
+      ctx.textAlign = (Math.cos(angle) >= 0) ? "left" : "right";
+      ctx.fillText(m.label, tx, ty);
+    }
+  }
+}
+
+window.addEventListener("resize", resize);
+resize();
+</script>
+
+</body>
+</html>

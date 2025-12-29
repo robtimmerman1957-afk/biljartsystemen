@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1e4fa3">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Biljartsystemen</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1e4fa3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      line-height: 1.5;
+      background: #1e4fa3;
+      color: #ffffff;
+    }
+
+    h1 {
+      margin: 0 0 20px 0;
+    }
+
+    .layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 40px;
+    }
+
+    nav ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    nav li {
+      margin: 8px 0;
+    }
+
+    a {
+      color: #e0e7ff;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .illustratie {
+      margin-left: 300px;
+    }
+
+    .illustratie img {
+      max-width: 520px;
+      width: 100%;
+      height: auto;
+      display: block;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .illustratie {
+        margin-left: 0;
+      }
+
+      .illustratie img {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Biljartsystemen</h1>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Hoofdmenu">
+      <ul>
+        <li><a href="diamond-systeem/diamond-systeem.html">1. Diamond systeem</a></li>
+        <li><a href="sanchez-methode/sanchez-methode.html">2. Sanchez methode</a></li>
+        <li><a href="tuzul-methode/tuzul-methode.html">3. Tuzul methode</a></li>
+        <li><a href="plus-systeem/plus-systeem.html">4. Plus systeem</a></li>
+        <li><a href="effecten-op-de-bal/effecten-op-de-bal.html">5. Effecten op de bal</a></li>
+      </ul>
+    </nav>
+
+    <div class="illustratie">
+      <img src="biljarter.png" alt="Biljarter die nadenkt over zijn stoot">
+    </div>
+  </div>
+
+  <!-- Service Worker -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js");
+      });
+    }
+  </script>
+</body>
+</html>

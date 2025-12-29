@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1e4fa3">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sanchez methode</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+    h1 { margin-bottom: 12px; }
+
+    /* Afbeeldingen naast elkaar (responsive) */
+    .img-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;          /* op kleine schermen onder elkaar */
+      align-items: flex-start;
+      margin: 18px 0;
+    }
+    .img-card { flex: 1 1 420px; margin: 0; }
+    .img-card img {
+      width: 100%;
+      height: 320px;            /* beide even hoog */
+      object-fit: contain;      /* niets afsnijden */
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+      display: block;
+    }
+    figcaption { margin-top: 8px; color: #444; font-size: 0.95em; }
+
+    /* Tekst onder de afbeeldingen */
+    .onder-tekst {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      margin: 14px 0 0 0;
+    }
+
+    .back { display: inline-block; margin-top: 24px; }
+    /* Animatie knop (zelfde formaat als Diamond) */
+    .animatie-btn{
+      display: inline-block;
+      margin: 18px 0 10px 0;
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+    .animatie-btn:hover{ background:#1d4ed8; }
+
+
+  </style>
+</head>
+<body>
+  <h1>Sanchez methode</h1>
+
+  <a class="animatie-btn" href="werkend-sanchez.html">Sanchez-methode animatie</a>
+
+
+  <div class="img-row" aria-label="Sanchez afbeeldingen naast elkaar">
+    <figure class="img-card">
+      <img src="systeem-0-3-6.png" alt="Systeem 0-3-6 (Sanchez methode)">
+      <figcaption>Systeem 0-3-6</figcaption>
+    </figure>
+
+    <figure class="img-card">
+      <img src="aiming-arrival.png" alt="Aiming point en arrival point (Sanchez methode)">
+      <figcaption>Aiming point en arrival point</figcaption>
+    </figure>
+  </div>
+
+  <p class="onder-tekst">Daniel Sanchez 0-3-6 is een methode waarbij de bal zonder effect wordt gespeeld , via de korte band boven , lange band, korte band beneden </p>
+
+  <p><a class="back" href="../index.html">← Terug naar menu</a></p>
+</body>
+</html>

@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e4fa3">
+<meta charset="UTF-8">
+<title>Biljart – continue s-waardes & klikbare banden + hover (v5)</title>
+<style>
+  body {
+    background: #0b1120;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #e5e7eb;
+  }
+
+  .biljart-wrapper {
+    position: relative;
+    width: 1000px;
+    height: 500px;
+  }
+
+  .band-outer {
+    position: absolute;
+    inset: 0;
+    background: #4b4b4b;
+    border-radius: 18px;
+    padding: 25px;
+    box-sizing: border-box;
+  }
+
+  .band-inner {
+    width: 100%;
+    height: 100%;
+    background: #9bbcf9;
+    border-radius: 12px;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .cloth {
+    width: 100%;
+    height: 100%;
+    background: #cfe2ff;
+    border-radius: 6px;
+  }
+
+  .dots {
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  .dots-left,
+  .dots-right {
+    flex-direction: column;
+  }
+
+  .dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #f9fafb;
+    box-shadow: 0 0 0 1px rgba(15,23,42,0.5);
+    pointer-events: none;
+  }
+
+  .dot-number {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    pointer-events: none;
+  }
+.dots-left .dot-number {
+  left: -12px;   /* meer naar links = grotere negatieve waarde */
+  top: -6px; 
+}
+
+
+  .dots-top {
+    top: 12px;
+    left: 45px;
+    right: 45px;
+    cursor: crosshair;
+  }
+  .dots-top .dot-number {
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dots-bottom {
+    bottom: 12px;
+    left: 45px;
+    right: 45px;
+  }
+
+  .dots-left {
+    left: 12px;
+    top: 45px;
+    bottom: 45px;
+    cursor: crosshair;
+  }
+
+  .dots-right {
+    right: 12px;
+    top: 45px;
+    bottom: 45px;
+  }
+
+  .label {
+    position: absolute;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    pointer-events: none;
+  }
+
+  .label-a { left: -30px; top: 50%; transform: translateY(-50%); }
+  .label-b { top: -30px; left: 50%; transform: translateX(-50%); }
+  .label-c { right: -30px; top: 50%; transform: translateY(-50%); }
+  .label-d { bottom: -30px; left: 50%; transform: translateX(-50%); }
+
+  .trajectory-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .point-label {
+    font-size: 13px;
+    font-weight: 600;
+    fill: #111827;
+  }
+
+  .controls {
+    position: absolute;
+    left: 50%;
+    bottom: -70px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #resetBtn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    background: #e5e7eb;
+    color: #111827;
+  }
+
+  .info-banner {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e5e7eb;
+    background: rgba(15,23,42,0.85);
+    padding: 6px 16px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  /* Terug knop (zelfde formaat als Diamond) */
+  .terug-btn{
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 6px;
+    z-index: 2000;
+  }
+  .terug-btn:hover{ background:#1d4ed8; }
+
+
+
+  .instructie-tekst {
+    position: absolute;
+    top: -100px;              /* boven het biljart */
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 22px;
+    font-weight: 700;
+    color: #f9fafb;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 8px 22px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    white-space: nowrap;
+    text-align: center;
+  }
+ .dots-right .dot-number{
+    left: 15px;
+    top: -6px;
+  }
+
+
+</style>
+</head>
+<body>
+
+<a class="terug-btn" href="sanchez-methode.html">← Terug naar Sanchez methode</a>
+
+
+<div class="biljart-wrapper">
+  <div class="instructie-tekst">
+    Kies vertrek op band B en de aankomst op band A
+  </div>
+
+  <div class="band-outer">
+    <div class="band-inner">
+      <div class="cloth"></div>
+    </div>
+  </div>
+
+  <!-- Band A -->
+  <div class="dots dots-left">
+    <div class="dot" data-stip="5"><span class="dot-number">0</span></div>
+    <div class="dot" data-stip="4"><span class="dot-number">2</span></div>
+    <div class="dot" data-stip="3"><span class="dot-number">4</span></div>
+    <div class="dot" data-stip="2"><span class="dot-number">6</span></div>
+    <div class="dot" data-stip="1"><span class="dot-number">8</span></div>
+  </div>
+
+  <!-- Band B -->
+  <div class="dots dots-top">
+    <div class="dot" data-stip="6"><span class="dot-number">8</span></div>
+    <div class="dot" data-stip="7"><span class="dot-number">7</span></div>
+    <div class="dot" data-stip="8"><span class="dot-number">6</span></div>
+    <div class="dot" data-stip="9"><span class="dot-number">5</span></div>
+    <div class="dot" data-stip="10"><span class="dot-number">4</span></div>
+    <div class="dot" data-stip="11"><span class="dot-number">3</span></div>
+    <div class="dot" data-stip="12"><span class="dot-number">2</span></div>
+    <div class="dot" data-stip="13"><span class="dot-number">1</span></div>
+    <div class="dot" data-stip="14"><span class="dot-number">0</span></div>
+  </div>
+
+  <!-- Band C -->
+  <div class="dots dots-right">
+    <div class="dot" data-stip="15"></div>
+    <div class="dot" data-stip="16"></div>
+    <div class="dot" data-stip="17"><span class="dot-number">0</span></div>
+    <div class="dot" data-stip="18"><span class="dot-number">3</span></div>
+    <div class="dot" data-stip="19"><span class="dot-number">6</span></div>
+  </div>
+
+  <!-- Band D -->
+  <div class="dots dots-bottom">
+    <div class="dot" data-stip="28"></div>
+    <div class="dot" data-stip="27"></div>
+    <div class="dot" data-stip="26"></div>
+    <div class="dot" data-stip="25"></div>
+    <div class="dot" data-stip="24"></div>
+    <div class="dot" data-stip="23"></div>
+    <div class="dot" data-stip="22"></div>
+    <div class="dot" data-stip="21"></div>
+    <div class="dot" data-stip="20"></div>
+  </div>
+
+  <div class="label label-a">A</div>
+  <div class="label label-b">B</div>
+  <div class="label label-c">C</div>
+  <div class="label label-d">D</div>
+
+  <svg class="trajectory-overlay"></svg>
+
+  <div class="controls">
+    <button id="resetBtn">Reset</button>
+    <div class="info-banner" id="infoBanner">
+      Vertrek = -, Aankomst = -, Mikpunt = -
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const wrapper = document.querySelector(".biljart-wrapper");
+  const svg = document.querySelector(".trajectory-overlay");
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const infoBanner = document.getElementById("infoBanner");
+
+  const sValues = {
+    1:8,2:6,3:4,4:2,5:0,
+    6:8,7:7,8:6,9:5,10:4,
+    11:3,12:2,13:1,14:0,
+    17:0,18:3,19:6
+  };
+
+  function roundTenths(n){ return Math.round(n*10)/10; }
+  function toComma(v){ return v.toFixed(1).replace(".",","); }
+
+  function getCenter(dot){
+    const r = dot.getBoundingClientRect();
+    return {
+      x: r.left + r.width/2 - wrapperRect.left,
+      y: r.top + r.height/2 - wrapperRect.top
+    };
+  }
+
+  function buildBand(selector,axis){
+    const elem = document.querySelector(selector);
+    const dots = elem.querySelectorAll(".dot");
+    const anchors = [];
+
+    dots.forEach(d=>{
+      const s = sValues[d.dataset.stip];
+      if(s===undefined) return;
+      const c = getCenter(d);
+      const coord = axis==="x" ? c.x : c.y;
+      anchors.push({coord,s,point:c});
+    });
+
+    anchors.sort((a,b)=>a.coord-b.coord);
+    if(anchors.length<2) return {elem,axis,anchors};
+
+    const lineCoord = axis==="x" ? anchors[0].point.y : anchors[0].point.x;
+    const anchorsByS = anchors.slice().sort((a,b)=>a.s-b.s);
+
+    return {elem,axis,anchors,lineCoord,anchorsByS};
+  }
+
+  const bands={
+    B:buildBand(".dots-top","x"),
+    A:buildBand(".dots-left","y"),
+    C:buildBand(".dots-right","y")
+  };
+
+  // Binnenband (randen van het laken)
+  const cloth = document.querySelector(".cloth");
+  const clothRect = cloth.getBoundingClientRect();
+
+  const yBandB = clothRect.top    - wrapperRect.top;  // bovenste lakenrand
+  const yBandD = clothRect.bottom - wrapperRect.top;  // onderste lakenrand
+  const xBandA = clothRect.left   - wrapperRect.left; // linker lakenrand
+  const xBandC = clothRect.right  - wrapperRect.left; // rechter lakenrand
+
+  // lijncoördinaten van de banden op de binnenrand zetten
+  if (bands.B) bands.B.lineCoord = yBandB;
+  if (bands.A) bands.A.lineCoord = xBandA;
+  if (bands.C) bands.C.lineCoord = xBandC;
+
+  function sAtCoord(bandKey,coord){
+    const band=bands[bandKey];
+    if(!band || band.anchors.length<2) return null;
+    const A=band.anchors;
+
+    if(coord<=A[0].coord){
+      const t=(coord-A[0].coord)/(A[1].coord-A[0].coord);
+      return A[0].s+t*(A[1].s-A[0].s);
+    }
+
+    const last=A.length-1;
+    if(coord>=A[last].coord){
+      const t=(coord-A[last].coord)/(A[last].coord-A[last-1].coord);
+      return A[last].s+t*(A[last].s-A[last-1].s);
+    }
+
+    for(let i=0;i<A.length-1;i++){
+      if(coord>=A[i].coord && coord<=A[i+1].coord){
+        const t=(coord-A[i].coord)/(A[i+1].coord-A[i].coord);
+        return A[i].s+t*(A[i+1].s-A[i].s);
+      }
+    }
+    return null;
+  }
+
+  function pointOnBandFromS_C(sT){
+    const C=bands.C;
+    const A=C.anchorsByS;
+
+    let coord;
+    if(sT<=A[0].s){
+      const t=(sT-A[0].s)/(A[1].s-A[0].s);
+      coord=A[0].coord+t*(A[1].coord-A[0].coord);
+    } else if(sT>=A[A.length-1].s){
+      const last=A.length-1;
+      const t=(sT-A[last].s)/(A[last].s-A[last-1].s);
+      coord=A[last].coord+t*(A[last].coord-A[last-1].coord);
+    } else {
+      for(let i=0;i<A.length-1;i++){
+        if(sT>=A[i].s && sT<=A[i+1].s){
+          const t=(sT-A[i].s)/(A[i+1].s-A[i].s);
+          coord=A[i].coord+t*(A[i+1].coord-A[i].coord);
+          break;
+        }
+      }
+    }
+
+    // Voor band C: x op binnenrand (xBandC), y volgens coord
+    return {
+      x: xBandC,
+      y: coord
+    };
+  }
+
+  function segmentLength(a,b){
+    return Math.hypot(b.x-a.x,b.y-a.y);
+  }
+
+  let startState=null,endState=null;
+  let startMarker=null;
+  let ball=null,segments=[],totalLength=0,startTime=null;
+  const duration=5000;
+
+  function setInfoText(sV,sA,sM){
+    infoBanner.textContent=
+      "Vertrek = "+sV+" , Aankomst = "+sA+" , Mikpunt = "+sM;
+  }
+
+  // HOVER DOT + GROTE WITTE TEKST MET OUTLINE
+  const hoverDot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  hoverDot.setAttribute("r",12);
+  hoverDot.setAttribute("fill","#ffffff");
+  hoverDot.setAttribute("stroke","#111");
+  hoverDot.setAttribute("stroke-width","2");
+  hoverDot.style.display="none";
+  svg.appendChild(hoverDot);
+
+  const hoverLabel=document.createElementNS("http://www.w3.org/2000/svg","text");
+  hoverLabel.setAttribute("font-size","20");
+  hoverLabel.setAttribute("font-weight","800");
+  hoverLabel.setAttribute("fill","#ffffff");
+  hoverLabel.style.stroke="#000000";
+  hoverLabel.style.strokeWidth="3px";
+  hoverLabel.style.paintOrder="stroke";
+  hoverLabel.style.display="none";
+  svg.appendChild(hoverLabel);
+
+  function showHover(bandKey,e){
+    const band=bands[bandKey];
+    if(!band)return;
+
+    const x=e.clientX-wrapperRect.left;
+    const y=e.clientY-wrapperRect.top;
+
+    let coord,pt;
+    if(band.axis==="x"){ coord=x; pt={x,y:band.lineCoord};}
+    else { coord=y; pt={x:band.lineCoord,y};}
+
+    const sRaw=sAtCoord(bandKey,coord);
+    if(sRaw===null)return;
+    const sVal=roundTenths(sRaw);
+
+    hoverDot.setAttribute("cx",pt.x);
+    hoverDot.setAttribute("cy",pt.y);
+    hoverDot.style.display="block";
+
+    hoverLabel.textContent="s = "+toComma(sVal);
+
+    if(bandKey==="B"){
+      hoverLabel.setAttribute("x",pt.x+16);
+      hoverLabel.setAttribute("y",pt.y-14);
+    } else {
+      hoverLabel.setAttribute("x",pt.x+16);
+      hoverLabel.setAttribute("y",pt.y+4);
+    }
+
+    hoverLabel.style.display="block";
+  }
+
+  function hideHover(){
+    hoverDot.style.display="none";
+    hoverLabel.style.display="none";
+  }
+
+  function clearSvg(){
+    const keep=new Set([hoverDot,hoverLabel]);
+    [...svg.childNodes].forEach(node=>{
+      if(!keep.has(node)) svg.removeChild(node);
+    });
+    ball=null; startMarker=null;
+    segments=[]; totalLength=0; startTime=null;
+  }
+
+  function resetSelection(){
+    startState=null; endState=null;
+    setInfoText("-","-","-");
+  }
+
+  function buildRoute(){
+    if(!startState || !endState) return null;
+
+    const sV=roundTenths(startState.s);
+    const sA=roundTenths(endState.s);
+    const sM=roundTenths(sV-sA);
+
+    const mik=pointOnBandFromS_C(sM);
+    const start=startState.point;
+    const end=endState.point;
+
+    // Spiegeling t.o.v. binnenband D (yBandD)
+    const endRef={x:end.x,y:2*yBandD-end.y};
+    let xD;
+    if(endRef.y===mik.y){
+      xD=(mik.x+end.x)/2;
+    } else {
+      const t=(yBandD-mik.y)/(endRef.y-mik.y);
+      xD=mik.x+t*(endRef.x-mik.x);
+    }
+
+    const dPt={x:xD,y:yBandD};
+
+    return {
+      routePoints:[start,mik,dPt,end],
+      sV,sA,sM
+    };
+  }
+
+  function drawRoute(route){
+    clearSvg();
+
+    const p=route.routePoints;
+    const poly=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+    poly.setAttribute("points",p.map(z=>`${z.x},${z.y}`).join(" "));
+    poly.setAttribute("fill","none");
+    poly.setAttribute("stroke","#111");
+    poly.setAttribute("stroke-width","3");
+    svg.insertBefore(poly,hoverDot);
+
+    function mark(pt,label,color){
+      const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+
+      const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("cx",pt.x);
+      c.setAttribute("cy",pt.y);
+      c.setAttribute("r",9);
+      c.setAttribute("fill",color);
+      c.setAttribute("stroke","#111");
+      c.setAttribute("stroke-width","2");
+      g.appendChild(c);
+
+      const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+      t.setAttribute("x",pt.x+12);
+      t.setAttribute("y",pt.y-12);
+      t.setAttribute("class","point-label");
+      t.textContent=label;
+      g.appendChild(t);
+
+      svg.insertBefore(g,hoverDot);
+    }
+
+    mark(p[0],"Start","#22c55e");
+    mark(p[1],"Mik","#f97316");
+    mark(p[2],"D-band","#a855f7");
+    mark(p[3],"Eind","#ef4444");
+
+    ball=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    ball.setAttribute("r",10);
+    ball.setAttribute("fill","#f9fafb");
+    ball.setAttribute("stroke","#111");
+    ball.setAttribute("stroke-width","2");
+    svg.insertBefore(ball,hoverDot);
+
+    segments=[];
+    totalLength=0;
+    for(let i=0;i<p.length-1;i++){
+      const len=segmentLength(p[i],p[i+1]);
+      segments.push({from:p[i],to:p[i+1],length:len});
+      totalLength+=len;
+    }
+
+    setInfoText(toComma(route.sV),toComma(route.sA),toComma(route.sM));
+    requestAnimationFrame(step);
+  }
+
+  function step(t){
+    if(!startTime) startTime=t;
+    let f=(t-startTime)/duration;
+    if(f>1){ f%=1; startTime=t; }
+
+    const dist=f*totalLength;
+    let rem=dist, seg=segments[0];
+
+    for(const s of segments){
+      if(rem<=s.length){ seg=s; break; }
+      rem-=s.length;
+    }
+
+    const h=rem/seg.length;
+    const x=seg.from.x+(seg.to.x-seg.from.x)*h;
+    const y=seg.from.y+(seg.to.y-seg.from.y)*h;
+    ball.setAttribute("cx",x);
+    ball.setAttribute("cy",y);
+
+    requestAnimationFrame(step);
+  }
+
+  function handleBandClick(band,e){
+    const B=bands[band];
+    const x=e.clientX-wrapperRect.left;
+    const y=e.clientY-wrapperRect.top;
+
+    const coord=B.axis==="x"?x:y;
+    const pt=B.axis==="x"?{x,y:B.lineCoord}:{x:B.lineCoord,y};
+    const sRaw=sAtCoord(band,coord);
+    if(sRaw===null)return;
+
+    const s=roundTenths(sRaw);
+
+    if(!startState || endState){
+      if(band!=="B"){ alert("Eerst op B klikken voor vertrek."); return; }
+      clearSvg();
+      resetSelection();
+
+      startState={band,coord,point:pt,s};
+
+      const startMarker=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      startMarker.setAttribute("cx",pt.x);
+      startMarker.setAttribute("cy",pt.y);
+      startMarker.setAttribute("r",9);
+      startMarker.setAttribute("fill","#22c55e");
+      startMarker.setAttribute("stroke","#111");
+      startMarker.setAttribute("stroke-width","2");
+      svg.insertBefore(startMarker,hoverDot);
+
+    } else {
+      if(band!=="A"){ alert("Aankomst moet op A liggen."); return; }
+      endState={band,coord,point:pt,s};
+
+      const route=buildRoute();
+      if(route) drawRoute(route);
+    }
+  }
+
+  bands.B.elem.addEventListener("click",e=>handleBandClick("B",e));
+  bands.A.elem.addEventListener("click",e=>handleBandClick("A",e));
+
+  bands.B.elem.addEventListener("mousemove",e=>showHover("B",e));
+  bands.A.elem.addEventListener("mousemove",e=>showHover("A",e));
+  bands.B.elem.addEventListener("mouseleave",hideHover);
+  bands.A.elem.addEventListener("mouseleave",hideHover);
+
+  document.getElementById("resetBtn").addEventListener("click",()=>{
+    clearSvg();
+    resetSelection();
+  });
+
+  setInfoText("-","-","-");
+});
+</script>
+
+</body>
+</html>

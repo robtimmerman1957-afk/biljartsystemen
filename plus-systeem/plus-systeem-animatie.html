@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e4fa3">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Biljarttafel – dots met binnenband-markeringen</title>
+
+<style>
+:root{
+  --W: 1000px;
+  --H: 500px;
+
+  --outer-pad: 25px;
+  --inner-pad: 20px;
+
+  --bg: #0b1120;
+  --wood: #4b4b4b;
+  --cushion: #9bbcf9;
+  --cloth: #cfe2ff;
+  --text: #ffffff;
+}
+
+body{
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 20px;   /* zet dit hoger/lager naar wens */
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+}
+
+.biljart-wrapper{
+  position: relative;
+  width: var(--W);
+  height: var(--H);
+}
+
+.band-outer{
+  position: absolute;
+  inset: 0;
+  background: var(--wood);
+  border-radius: 18px;
+  padding: var(--outer-pad);
+  box-sizing: border-box;
+}
+
+.band-inner{
+  width: 100%;
+  height: 100%;
+  background: var(--cushion);
+  border-radius: 12px;
+  padding: var(--inner-pad);
+  box-sizing: border-box;
+}
+
+.cloth{
+  width: 100%;
+  height: 100%;
+  background: var(--cloth);
+  border-radius: 6px;
+}
+
+.dots{
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.dots-left, .dots-right{ flex-direction: column; }
+
+.dot{
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f9fafb;
+}
+
+.dot-number{
+  position: absolute;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+
+.dots-top{ top: 12px; left: 45px; right: 45px; }
+.dots-bottom{ bottom: 12px; left: 45px; right: 45px; }
+.dots-left{ left: 12px; top: 45px; bottom: 45px; }
+.dots-right{ right: 12px; top: 45px; bottom: 45px; }
+
+.dots-top .dot-number{ top: -18px; left: 50%; transform: translateX(-50%); }
+.dots-bottom .dot-number{ bottom: -18px; left: 50%; transform: translateX(-50%); }
+.dots-left .dot-number{ left: -18px; top: 50%; transform: translateY(-50%); }
+.dots-right .dot-number{ right: -18px; top: 50%; transform: translateY(-50%); }
+
+.label{
+  position: absolute;
+  font-size: 22px;
+  font-weight: 700;
+}
+.label-a{ left:-30px; top:50%; transform:translateY(-50%); }
+.label-b{ top:-30px; left:50%; transform:translateX(-50%); }
+.label-c{ right:-30px; top:50%; transform:translateY(-50%); }
+.label-d{ bottom:-30px; left:50%; transform:translateX(-50%); }
+
+/* Rode markeringen op binnenband */
+#inner-marks{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.inner-mark{
+  position:absolute;
+  color:red;
+  font-size:14px;
+  font-weight:700;
+  transform:translateX(-50%);
+}
+
+/* Hover band D – binnenrand (grens tussen band en laken) */
+#bandD-inneredge-hover{
+  position: absolute;
+  left: 45px;
+  right: 45px;
+  /* inner edge of bottom band = bottom minus outer+inner padding */
+  bottom: calc(var(--outer-pad) + var(--inner-pad) - 6px);
+  height: 12px;
+  pointer-events: auto;
+}
+
+#bandD-inneredge-value{
+  position: absolute;
+  bottom: calc(var(--outer-pad) + var(--inner-pad) + 10px);
+  color: red;
+  font-size: 16px;
+  font-weight: 700;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: none;
+}
+
+
+/* Hover band D – buitenrand (op de houtband onderaan) */
+#bandD-outeredge-hover{
+  position: absolute;
+  /* wordt via JS exact tussen dot 10 en dot 80 gezet */
+  left: 45px;
+  right: 45px;
+  bottom: 0;
+  height: var(--outer-pad);
+  pointer-events: auto;
+}
+
+#bandD-outeredge-value{
+  position: absolute;
+  bottom: 6px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: none;
+}
+
+
+/* Plus-systeem info onder de tafel */
+.plus-info{
+  width: var(--W);
+  margin: 44px auto 0;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.plus-info .item{
+  display: inline-block;
+  margin: 0 14px;
+  white-space: nowrap;
+}
+.plus-info strong{
+  font-weight: 800;
+}
+
+
+.plus-error{
+  margin-top: 8px;
+  color: #ff4d4d;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  display: none;
+}
+
+
+/* Traject overlay (lijnen + stippen) */
+#traj-svg{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.traj-line{
+  stroke: rgba(255,255,255,0.9);
+  stroke-width: 3;
+  fill: none;
+}
+
+
+
+/* Hover values */
+.hover-value{
+  position:absolute;
+  pointer-events:none;
+  font-weight:700;
+  font-size:16px;
+}
+#hover-inner{ color:red; }
+#hover-outer{ color:white; }
+
+
+.biljart-wrapper{ position: relative; }
+
+.hover-value{
+  position:absolute;
+  z-index: 50;
+}
+
+
+.inner-red-numbers{
+  position:absolute;
+  bottom: 48px;
+  left: 45px;
+  right: 45px;
+  color:red;
+  font-size:14px;
+  pointer-events:none;
+}
+.inner-red-numbers span{
+  position:absolute;
+  transform: translateX(-50%);
+}
+
+
+/* Header above table */
+.page-header{
+  width: var(--W);
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.page-header .title{
+  font-size: 44px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.page-header .reset-btn{
+  font-size: 18px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 2px solid rgba(255,255,255,0.65);
+  background: rgba(0,0,0,0.25);
+  color: #ffffff;
+  cursor: pointer;
+}
+.page-header .reset-btn:hover{
+  background: rgba(255,255,255,0.12);
+}
+
+
+  /* Terug naar menu knop links onder */
+  .back-menu-btn{
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 10000;
+
+    padding: 12px 18px;
+    background: #2f6df6;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 10px;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  .back-menu-btn:hover{
+    filter: brightness(0.95);
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="page-header">
+  <div class="title">Plus-systeem</div>
+  <button class="reset-btn" id="reset-btn" type="button">Reset</button>
+</div>
+
+<div class="biljart-wrapper">
+
+  <div class="band-outer">
+    <div class="band-inner">
+      <div class="cloth"></div>
+    </div>
+  </div>
+
+  <div id="inner-marks"></div>
+
+  <!-- Hover band D binnenrand (op de lichtblauwe band, langs de binnenrand) -->
+  <div id="bandD-inneredge-hover"></div>
+  <div id="bandD-inneredge-value"></div>
+
+  <!-- Hover band D buitenrand (op de houtband) -->
+  <div id="bandD-outeredge-hover"></div>
+  <div id="bandD-outeredge-value"></div>
+
+  <!-- Traject (statisch) -->
+  
+  <div id="hover-inner" class="hover-value"></div>
+  <div id="hover-outer" class="hover-value"></div>
+
+  
+<!-- Inner band red numbers -->
+<div class="inner-red-numbers">
+  <span style="left:0.00%">0</span><span style="left:12.50%">10</span><span style="left:25.00%">20</span><span style="left:37.50%">30</span><span style="left:50.00%">40</span><span style="left:62.50%">50</span><span style="left:75.00%">60</span><span style="left:87.50%">70</span><span style="left:100.00%">80</span>
+</div>
+
+  <svg id="traj-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+    <g id="traj-g"></g>
+  </svg>
+
+
+
+
+  <div class="dots dots-top">
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+  </div>
+
+  <div class="dots dots-right">
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+  </div>
+
+  <div class="dots dots-bottom">
+    <div class="dot"><span class="dot-number"></span></div>
+    <div class="dot"><span class="dot-number">10</span></div>
+    <div class="dot"><span class="dot-number">20</span></div>
+    <div class="dot"><span class="dot-number">30</span></div>
+    <div class="dot"><span class="dot-number">40</span></div>
+    <div class="dot"><span class="dot-number">50</span></div>
+    <div class="dot"><span class="dot-number">60</span></div>
+    <div class="dot"><span class="dot-number">70</span></div>
+    <div class="dot"><span class="dot-number">80</span></div>
+  </div>
+
+  <div class="dots dots-left">
+    <div class="dot"><span class="dot-number">00</span></div>
+    <div class="dot"><span class="dot-number">30</span></div>
+    <div class="dot"><span class="dot-number">50</span></div>
+    <div class="dot"><span class="dot-number">90</span></div>
+    <div class="dot"><span class="dot-number"></span></div>
+  </div>
+
+  <div class="label label-a">A</div>
+  <div class="label label-b">B</div>
+  <div class="label label-c">C</div>
+  <div class="label label-d">D</div>
+
+</div>
+
+
+<div class="plus-info" id="plus-info">
+  <span class="item">Aankomst (A): <strong id="A-val">–</strong></span>
+  <span class="item">Vertrek (V): <strong id="V-val">=</strong></span>
+  <span class="item">Mikpunt (M): <strong id="M-val"></strong></span>
+</div>
+
+
+<div class="plus-error" id="plus-error">
+  dit is in het plus systeem niet mogelijk
+</div>
+
+
+
+
+
+<script>
+(function(){
+
+  let A = null, V = null;
+
+  const svg = document.getElementById('traj-svg');
+  const g = document.getElementById('traj-g');
+
+  function clearTraj(){
+    if(g) g.innerHTML = '';
+  }
+
+  function drawDot(x,y,color,r=6){
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',x);
+    c.setAttribute('cy',y);
+    c.setAttribute('r',r);
+    c.setAttribute('fill',color);
+    g.appendChild(c);
+  }
+
+  function drawLine(x1,y1,x2,y2,color='rgba(255,255,255,0.9)'){
+    const l = document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x1);
+    l.setAttribute('y1',y1);
+    l.setAttribute('x2',x2);
+    l.setAttribute('y2',y2);
+    l.setAttribute('stroke',color);
+    l.setAttribute('stroke-width','3');
+    g.appendChild(l);
+  }
+
+  function clamp(v,a,b){ return Math.min(Math.max(v,a),b); }
+
+  function drawTrajectory(){
+    if(A===null || V===null) return;
+    if (V > A) {
+      document.getElementById('M-val').textContent = 'dit is in het plus systeem niet mogelijk';
+
+      document.getElementById('A-val').textContent = A.toFixed(1);
+      
+    if (V !== null && V <= A) {
+      document.getElementById('M-val').textContent = (A - V).toFixed(1);
+    }
+document.getElementById('V-val').textContent = V.toFixed(1);
+      
+    if (A !== null && V <= A) {
+      document.getElementById('M-val').textContent = (A - V).toFixed(1);
+    }
+document.getElementById('M-val').textContent = 'dit is in het plus systeem niet mogelijk';
+      clearTraj();
+      return;
+    }
+    clearTraj();
+
+    const wrapper = document.querySelector('.biljart-wrapper');
+    const cloth = document.querySelector('.cloth');
+    const dots = document.querySelectorAll('.dots-bottom .dot');
+    if(!wrapper || !cloth || dots.length<9) return;
+
+    const w = wrapperEl.getBoundingClientRect();
+    const c = cloth.getBoundingClientRect();
+    const d10 = dots[1].getBoundingClientRect();
+    const d80 = dots[8].getBoundingClientRect();
+
+    const sx = 1000 / w.width;
+    const sy = 500 / w.height;
+
+    const left = (c.left - w.left) * sx;
+    const right = (c.right - w.left) * sx;
+    const top = (c.top - w.top) * sy;
+    const bottom = (c.bottom - w.top) * sy;
+
+    const x10 = ((d10.left + d10.width/2) - w.left) * sx;
+    const x80 = ((d80.left + d80.width/2) - w.left) * sx;
+
+    const xFromV = v => x10 + clamp((v-10)/70,0,1)*(x80-x10);
+    const yFromM = m => {
+      const t = clamp(m/80,0,1);
+      const bias = 0.85; // visuele correctie richting shot 2
+      return top + (t*(bottom-top))*bias;
+    };
+
+    const Vx = xFromV(V);
+    const Vy = bottom + 18;
+
+    // Mikpunt (M) op band A: lijn richt op schaalpunt (dot), maar raakt eerder de binnenrand (zoals bij band D)
+    const MyDot = yFromM(A - V);
+    const xDotA = left - (20 * sx); // visueel: schaalpunt op de band (iets links van de binnenrand)
+    // Snijpunt van lijn (V -> dot) met de binnenrand x=left
+    const tHitA = (left - Vx) / ((xDotA - Vx) || -1e-6);
+    let Mx = left;
+    let My = Vy + tHitA * (MyDot - Vy);
+    // (optioneel) richtlijn tot aan het schaalpunt op de band
+// Invalrichting
+    let dx = Mx - Vx;
+    let dy = My - Vy;
+    const len = Math.hypot(dx,dy)||1;
+    dx/=len; dy/=len;
+
+    // Reflectie band A
+    dx = -dx;
+
+    // +14 graden
+    const rad = -14*Math.PI/180;
+    const rdx = dx*Math.cos(rad) - dy*Math.sin(rad);
+    const rdy = dx*Math.sin(rad) + dy*Math.cos(rad);
+
+    // Visuele mikpunt-correctie
+    My = clamp(My + rdy*32, top, bottom);
+
+    drawLine(Vx,Vy,Mx,My);
+    drawDot(Vx,Vy,'#ffd400');
+    drawDot(Mx,My,'#2ecc71');
+
+    // Band B
+    let t = (top-My)/(rdy||-1e-6);
+    if(t<0) t=-t;
+    const Bx = clamp(Mx + t*rdx, left, right);
+    const By = top;
+    drawLine(Mx,My,Bx,By);
+
+    // Aankomst
+    const Adx = xFromV(Math.min(Math.max(A,10),80));
+    const Ady = bottom + 30;
+    drawLine(Bx,By,Adx,Ady);
+
+    const s = (bottom-By)/(Ady-By);
+    const Ax = Bx + s*(Adx-Bx);
+    const Ay = bottom;
+    drawDot(Ax,Ay,'#ff3b30');
+
+    const ext = (2/2.54)*96*sx;
+    const ex = (Adx-Bx), ey=(Ady-By);
+    const el = Math.hypot(ex,ey)||1;
+    
+
+// === Correct reflect on band D (horizontal) using true incoming vector ===
+// Incoming vector is from band B hit (Bx, By) to band D hit (Ax, Ay)
+const inVx = Ax - Bx;
+const inVy = Ay - By;
+
+// Reflect on horizontal band: invert Y component
+let outVx = inVx;
+let outVy = -inVy;
+
+// +10° empirical correction (clockwise)
+const angle = 10 * Math.PI / 180;
+const rotX = outVx * Math.cos(angle) - outVy * Math.sin(angle);
+const rotY = outVx * Math.sin(angle) + outVy * Math.cos(angle);
+outVx = rotX;
+outVy = rotY;
+
+// Normalize after correction
+const outLen = Math.hypot(outVx, outVy) || 1;
+const ux = outVx / outLen;
+const uy = outVy / outLen;
+
+// Draw 2 cm along reflected direction
+const extPx = (2/2.54)*96; // 2 cm in pixels
+drawLine(
+  Ax, Ay,
+  Ax + ux * extPx,
+  Ay + uy * extPx,
+  'rgba(255,59,48,0.85)'
+);
+
+}
+
+  // Click handlers
+  document.getElementById('bandD-inneredge-hover').onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    A = Math.round(((e.clientX-r.left)/r.width*80)*10)/10;
+    document.getElementById('A-val').textContent = A.toFixed(1);
+    
+    if (V !== null && V <= A) {
+      document.getElementById('M-val').textContent = (A - V).toFixed(1);
+    }
+drawTrajectory();
+  };
+
+  document.getElementById('bandD-outeredge-hover').onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const dots = document.querySelectorAll('.dots-bottom .dot');
+    const dot10 = dots[1];
+    const dot80 = dots[8];
+    const d10 = dot10.getBoundingClientRect();
+    const d80 = dot80.getBoundingClientRect();
+
+    // X-posities van dot 10 en dot 80 relatief aan de outer-zone
+    const x10 = d10.left + d10.width/2 - r.left;
+    const x80 = d80.left + d80.width/2 - r.left;
+
+    const mx = e.clientX - r.left;
+    const clamped = Math.min(Math.max(mx, x10), x80);
+    const ratio = (clamped - x10) / (x80 - x10);
+
+    V = Math.round((10 + ratio * 70) * 10) / 10;
+
+    document.getElementById('V-val').textContent = V.toFixed(1);
+    if (A !== null && V !== null && V <= A) {
+      document.getElementById('M-val').textContent = (A - V).toFixed(1);
+    } else if (A !== null && V !== null && V > A) {
+      document.getElementById('M-val').textContent = 'dit is in het plus systeem niet mogelijk';
+    } else {
+      document.getElementById('M-val').textContent = '–';
+    }
+    drawTrajectory();
+  };
+
+
+  
+  const hoverInner = document.getElementById('hover-inner');
+  const hoverOuter = document.getElementById('hover-outer');
+  const wrapperEl = document.querySelector('.biljart-wrapper');
+
+  function showHover(el, zoneEl, text, offsetY){
+    if(!el || !wrapperEl) return;
+    const w = wrapperEl.getBoundingClientRect();
+    const z = zoneEl.getBoundingClientRect();
+    const x = (event.clientX - w.left);
+    const y = (z.top - w.top) + offsetY;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.textContent = text;
+    el.style.display = 'block';
+  }
+
+  // INNER BAND HOVER (0-80, red) - show on inner band
+  const innerZone = document.getElementById('bandD-inneredge-hover');
+  innerZone.addEventListener('mousemove', (e)=>{
+    const r = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(Math.max((e.clientX - r.left)/r.width,0),1);
+    const v = (ratio*80).toFixed(1);
+    const w = wrapperEl.getBoundingClientRect();
+    const z = r;
+    const x = (e.clientX - w.left);
+    const y = (z.top - w.top) - 18;   // just above inner edge
+    hoverInner.style.left = x + 'px';
+    hoverInner.style.top = y + 'px';
+    hoverInner.textContent = v;
+    hoverInner.style.display = 'block';
+  });
+  innerZone.addEventListener('mouseleave', ()=>{ hoverInner.style.display='none'; });
+
+  // OUTER BAND HOVER (10-80, white) - show on outer band
+  const outerZone = document.getElementById('bandD-outeredge-hover');
+//****************************************************************
+ outerZone.addEventListener('mousemove', (e)=>{
+  const r = outerZone.getBoundingClientRect();
+  const dots = document.querySelectorAll('.dots-bottom .dot');
+  const dot10 = dots[1];
+  const dot80 = dots[8];
+
+  const w = wrapperEl.getBoundingClientRect();
+  const d10 = dot10.getBoundingClientRect();
+  const d80 = dot80.getBoundingClientRect();
+
+  // X-posities van dot 10 en dot 80 relatief aan de outerZone
+  const x10 = d10.left + d10.width/2 - r.left;
+  const x80 = d80.left + d80.width/2 - r.left;
+
+  // Muispositie binnen dit bereik
+  const mx = e.clientX - r.left;
+  const clamped = Math.min(Math.max(mx, x10), x80);
+
+  const ratio = (clamped - x10) / (x80 - x10);
+  const v = (10 + ratio * 70).toFixed(1);
+
+  hoverOuter.style.left = (e.clientX - w.left) + 'px';
+  hoverOuter.style.top = ((r.top - w.top) + 4) + 'px';
+  hoverOuter.textContent = v;
+  hoverOuter.style.display = 'block';
+});
+
+//********************************************
+  outerZone.addEventListener('mouseleave', ()=>{ hoverOuter.style.display='none'; });
+
+  // Reset button
+  const resetBtn = document.getElementById('reset-btn');
+  if(resetBtn){
+    resetBtn.addEventListener('click', ()=>{
+      A = null;
+      V = null;
+
+      // Reset text
+      const AEl = document.getElementById('A-val');
+      const VEl = document.getElementById('V-val');
+      const MEl = document.getElementById('M-val');
+      if(AEl) AEl.textContent = '–';
+      if(VEl) VEl.textContent = '–';
+      if(MEl) MEl.textContent = '–';
+
+      // Hide error if present
+      const errEl = document.getElementById('plus-error');
+      if(errEl) errEl.style.display = 'none';
+
+      // Clear trajectory and any drawn elements
+      if(typeof clearTraj === 'function'){
+        clearTraj();
+      } else if(g){
+        g.innerHTML = '';
+      }
+
+      // Hide hover labels if present
+      const hi = document.getElementById('hover-inner');
+      const ho = document.getElementById('hover-outer');
+      if(hi) hi.style.display = 'none';
+      if(ho) ho.style.display = 'none';
+    });
+  }
+
+})();
+</script>
+
+
+  <a href="../index.html" class="back-menu-btn">← Terug naar menu</a>
+
+</body>
+</html>

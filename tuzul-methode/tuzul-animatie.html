@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e4fa3">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Biljarttafel – layout (fixed 1000×500)</title>
+
+<style>
+  :root{
+    --W: 1000px;
+    --H: 500px;
+
+    --outer-pad: 25px;
+    --inner-pad: 20px;
+
+    --bg: #0b1120;
+    --wood: #4b4b4b;
+    --cushion: #9bbcf9;
+    --cloth: #cfe2ff;
+    --text: #ffffff;
+  }
+
+  body{
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--text);
+  }
+
+  .biljart-wrapper{
+    position: relative;
+    width: var(--W);
+    height: var(--H);
+  }
+
+  .band-outer{
+    position: absolute;
+    inset: 0;
+    background: var(--wood);
+    border-radius: 18px;
+    padding: var(--outer-pad);
+    box-sizing: border-box;
+  }
+
+  .band-inner{
+    width: 100%;
+    height: 100%;
+    background: var(--cushion);
+    border-radius: 12px;
+    padding: var(--inner-pad);
+    box-sizing: border-box;
+  }
+
+  .cloth{
+    width: 100%;
+    height: 100%;
+    background: var(--cloth);
+    border-radius: 6px;
+  }
+
+  /* Diamonds */
+  .dots{
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .dots-left, .dots-right{ flex-direction: column; }
+
+  .dot{
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f9fafb;
+  }
+
+  .dot-number{
+    position: absolute;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  /* Zwarte stipjes tussen de witte */
+  .mid-dot{
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #000;
+    pointer-events: none;
+  }
+
+  .dots-top{
+    top: 12px;
+    left: 45px;
+    right: 45px;
+  }
+  .dots-top .dot-number{
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dots-bottom{
+    bottom: 12px;
+    left: 45px;
+    right: 45px;
+  }
+  .dots-bottom .dot-number{
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dots-left{
+    left: 12px;
+    top: 45px;
+    bottom: 45px;
+  }
+  .dots-left .dot-number{
+    left: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .dots-right{
+    right: 12px;
+    top: 45px;
+    bottom: 45px;
+  }
+  .dots-right .dot-number{
+    right: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* Labels A/B/C/D */
+  .label{
+    position: absolute;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .label-a { left: -30px; top: 50%; transform: translateY(-50%); }
+  .label-b { top: -30px; left: 50%; transform: translateX(-50%); }
+  .label-c { right: -30px; top: 50%; transform: translateY(-50%); }
+  .label-d { bottom: -30px; left: 50%; transform: translateX(-50%); }
+
+  /* Witte bal (beweegbaar) */
+  #ball{
+
+    position: absolute;
+    border-radius: 50%;
+    background: #f9fafb;
+    left: 0;
+    top: 0;
+  }
+
+
+  #ball-red, #ball-yellow{
+    position: absolute;
+    border-radius: 50%;
+    left: 0;
+    top: 0;
+    z-index: 9999;
+    display: block;
+    pointer-events: auto;
+  }
+  #ball-red{ background:#d40000; }
+  #ball-yellow{ background:#ffd200; }
+
+
+  /* Hover band A */
+  #bandA-hover{
+    position: absolute;
+    right: -120px;
+    color: #ffffff;
+    font-size: 14px;
+    display: none;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Hover-zone voor band A (linker band) */
+  #bandA-zone{
+    position: absolute;
+    left: 25px;
+    top: 25px;
+    width: 20px;
+    height: calc(100% - 50px);
+    pointer-events: auto;
+  }
+
+  /* Rood puntje op binnenband blauw (band A) */
+  #red-point{
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: red;
+    border-radius: 50%;
+    display: none;
+    pointer-events: none;
+  }
+
+  /* Cijfers binnenband A */
+  #bandA-inner-hover{
+    position: absolute;
+    right: -120px;
+    color: #ffffff;
+    font-size: 14px;
+    display: none;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Event-zone binnenband A (blauw) */
+  #bandA-inner-zone{
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    pointer-events: auto;
+    background: transparent;
+  }
+
+  /* Titel boven de tafel */
+  .tuzul-title{
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+
+  /* Terug naar menu knop */
+  .back-btn{
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10000;
+    display: inline-block;
+    padding: 12px 18px;
+    background: #2f6df6;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+  }
+  .back-btn:hover{ filter: brightness(0.95); }
+
+</style>
+</head>
+
+<body>
+  <a class="back-btn" href="../index.html">Terug naar menu</a>
+<div class="biljart-wrapper">
+    <div class="tuzul-title">Tuzul methode</div>
+    <div class="band-outer">
+      <div id="bandA-zone"></div>
+      <div class="band-inner">
+        <div class="cloth">
+          <div id="bandA-inner-zone"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ball"></div>
+
+    <div id="ball-red"></div>
+    <div id="ball-yellow"></div>
+
+    <!-- Diamonds -->
+    <div class="dots dots-left">
+      <div class="dot"><span class="dot-number">20</span></div>
+      <div class="dot"><span class="dot-number">15</span></div>
+      <div class="dot"><span class="dot-number">10</span></div>
+      <div class="dot"><span class="dot-number">5</span></div>
+      <div class="dot"><span class="dot-number">0</span></div>
+    </div>
+
+    <div class="dots dots-top">
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number">23</span></div>
+      <div class="dot"><span class="dot-number">24</span></div>
+      <div class="dot"><span class="dot-number">26</span></div>
+      <div class="dot"><span class="dot-number">28</span></div>
+      <div class="dot"><span class="dot-number">30</span></div>
+      <div class="dot"><span class="dot-number">32</span></div>
+      <div class="dot"><span class="dot-number">35</span></div>
+      <div class="dot"><span class="dot-number">38</span></div>
+    </div>
+
+    <div class="dots dots-right">
+      <div class="dot"><span class="dot-number">40</span></div>
+      <div class="dot"><span class="dot-number">30</span></div>
+      <div class="dot"><span class="dot-number">20</span></div>
+      <div class="dot"><span class="dot-number">10</span></div>
+      <div class="dot"><span class="dot-number">0</span></div>
+    </div>
+
+    <div class="dots dots-bottom">
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+      <div class="dot"><span class="dot-number"></span></div>
+    </div>
+
+    <div class="label label-a">A</div>
+    <div id="bandA-hover"></div>
+    <div id="red-point"></div>
+    <div id="bandA-inner-hover"></div>
+    <div class="label label-b">B</div>
+    <div id="bandB-hover" style="position:absolute; display:none; font-size:14px; font-weight:600; white-space:nowrap; pointer-events:none; z-index:9999;"></div>
+    <div class="label label-c">C</div>
+    <div id="mikpunt-marker" style="position:absolute; width:10px; height:10px; background:#00ff66; border-radius:50%; display:none; pointer-events:none; z-index:998;"></div>
+    <div class="label label-d">D</div>
+
+    <!-- Tuzul foutmelding -->
+    <div id="tuzul-error"
+         style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+                background:rgba(0,0,0,0.65); padding:12px 18px; border-radius:6px;
+                font-size:16px; font-weight:600; display:none; z-index:999;">
+      dit is niet mogelijk in het Tuzul systeem
+    </div>
+</div>
+
+  <!-- Controls -->
+  <div id="mikpunt-inline" style="position:fixed; left:50%; bottom:84px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; z-index:9999;">
+  <span style="font-weight:700;">mikpunt</span>
+  <input id="bandCInput" type="number" min="0" max="40" step="1" value="20" style="width:120px; padding:6px; font-size:14px;" />
+  <span style="margin-left:18px; font-weight:700;">effect</span>
+  <input id="effectInput" type="number" min="0" max="3" step="1" value="0" style="width:60px; padding:6px; font-size:14px;" />
+</div>
+<button id="stootBtn" style="position:fixed; left:50%; bottom:44px; width:120px; margin-left:-60px; padding:10px 22px; font-size:16px; z-index:9999;">Stoot</button>
+
+  <button id="resetBtn" style="position:fixed; left:50%; bottom:4px; width:120px; margin-left:-60px; padding:10px 22px; font-size:16px; background:#ffffff; z-index:9999;">Reset</button>
+
+<script>
+  // === TUZUL STATE (nieuw, minimaal) ===
+  let tuzulVertrek = null;
+  let tuzulVertrekBand = null;
+  let effectLevel = 0;
+  // Effect input (0-3)
+  (function(){
+    const ef = document.getElementById('effectInput');
+    if(!ef) return;
+    ef.addEventListener('input', function(){
+      let v = parseInt(this.value, 10);
+      if (isNaN(v)) v = 0;
+      if (v < 0) v = 0;
+      if (v > 3) v = 3;
+      effectLevel = v;
+      this.value = String(v);
+      // herbereken mikpunt-display indien nodig (berekening zelf blijft ongewijzigd)
+      if (typeof updateMikpuntInputFromState === 'function') updateMikpuntInputFromState();
+      if (typeof updateMikpuntMarker === 'function') updateMikpuntMarker();
+    });
+  })();
+
+  let tuzulAankomst = null;
+
+  
+  // TUZUL stap 1: detectie band D (intern, geen zichtbaar effect)
+  let reachedBandD = false;
+
+  // TUZUL stap 2a (voorbereiding, nog niet actief)
+  let backDx = 0;
+  let backDy = 0;
+  let backPrepared = false;
+  // TUZUL stap 2b
+  let phase2 = false;
+  // snelheid vastleggen bij band D
+  let speedAtBandD = null;
+    speedAtBandD = null;
+  // snelheid vastleggen bij band D
+  
+    phase2 = false;
+    speedAtBandD = null;
+  // TUZUL stap 2b
+  
+function placeMidDots(){
+    document.querySelectorAll('.mid-dot').forEach(el => el.remove());
+    document.querySelectorAll('.dots').forEach(container => {
+      const dots = Array.from(container.querySelectorAll('.dot'));
+      if (dots.length < 2) return;
+      const rc = container.getBoundingClientRect();
+      for (let i = 0; i < dots.length - 1; i++) {
+        const r1 = dots[i].getBoundingClientRect();
+        const r2 = dots[i + 1].getBoundingClientRect();
+        const mid = document.createElement('div');
+        mid.className = 'mid-dot';
+        mid.style.left = ((r1.left + r2.left) / 2 - rc.left) + 'px';
+        mid.style.top  = ((r1.top  + r2.top ) / 2 - rc.top ) + 'px';
+        container.appendChild(mid);
+      }
+    });
+  }
+
+  window.addEventListener('load', placeMidDots);
+  window.addEventListener('resize', placeMidDots);
+
+  function initBall(){
+    const wrapper = document.querySelector('.biljart-wrapper');
+    const cloth = document.querySelector('.cloth');
+    const ball = document.getElementById('ball');
+
+    const d1 = document.querySelector('.dots-top .dot');
+    const d2 = document.querySelectorAll('.dots-top .dot')[1];
+    if (!wrapper || !cloth || !ball || !d1 || !d2) return;
+
+    const r1 = d1.getBoundingClientRect();
+    const r2 = d2.getBoundingClientRect();
+
+    const c1x = r1.left + r1.width / 2;
+    const c2x = r2.left + r2.width / 2;
+    const dx = c2x - c1x;
+    const dist = Math.abs(dx);
+    const diameter = dist / 5;
+
+    ball.style.width = diameter + 'px';
+    ball.style.height = diameter + 'px';
+
+    const rc = cloth.getBoundingClientRect();
+    const rw = wrapper.getBoundingClientRect();
+    let x = (rc.left - rw.left);
+    let y = (rc.top  - rw.top ) + (rc.height - diameter) / 2;
+
+    ball.style.left = x + 'px';
+    ball.style.top  = y + 'px';
+
+    // === Extra ballen (rood/geel) – stap 1: zichtbaar + sleepbaar ===
+    const red = document.getElementById('ball-red');
+    const yellow = document.getElementById('ball-yellow');
+    if(red && yellow){
+      red.style.width = diameter + 'px';
+      red.style.height = diameter + 'px';
+      yellow.style.width = diameter + 'px';
+      yellow.style.height = diameter + 'px';
+
+      // startposities (in wrapper-coördinaten)
+      const rc = cloth.getBoundingClientRect();
+      const rw = wrapper.getBoundingClientRect();
+      const minX0 = (rc.left - rw.left);
+      const minY0 = (rc.top  - rw.top );
+      const maxX0 = (rc.left - rw.left) + rc.width  - diameter;
+      const maxY0 = (rc.top  - rw.top ) + rc.height - diameter;
+
+      function setExtraStart(){
+        const rx = minX0 + rc.width * 0.25 - diameter/2;
+        const ry = minY0 + rc.height* 0.35 - diameter/2;
+        const yx = minX0 + rc.width * 0.75 - diameter/2;
+        const yy = minY0 + rc.height* 0.65 - diameter/2;
+        red.style.left = Math.max(minX0, Math.min(maxX0, rx)) + 'px';
+        red.style.top  = Math.max(minY0, Math.min(maxY0, ry)) + 'px';
+        yellow.style.left = Math.max(minX0, Math.min(maxX0, yx)) + 'px';
+        yellow.style.top  = Math.max(minY0, Math.min(maxY0, yy)) + 'px';
+      }
+
+      // expose for resetTable without touching other logic
+      window.__tuzulSetExtraStart = setExtraStart;
+      setExtraStart();
+
+      // drag
+      function makeDraggable(el){
+        let dragging2 = false, ox2 = 0, oy2 = 0;
+        el.addEventListener('mousedown', (e)=>{
+          dragging2 = true;
+          ox2 = e.clientX - el.getBoundingClientRect().left;
+          oy2 = e.clientY - el.getBoundingClientRect().top;
+          e.stopPropagation();
+        });
+        document.addEventListener('mousemove', (e)=>{
+          if(!dragging2) return;
+          const nx = e.clientX - rw.left - ox2;
+          const ny = e.clientY - rw.top  - oy2;
+          const cx = Math.max(minX0, Math.min(maxX0, nx));
+          const cy = Math.max(minY0, Math.min(maxY0, ny));
+          el.style.left = cx + 'px';
+          el.style.top  = cy + 'px';
+        });
+        document.addEventListener('mouseup', ()=> dragging2 = false);
+      }
+      makeDraggable(red);
+      makeDraggable(yellow);
+    }
+
+
+    let dragging = false;
+    let offX = 0;
+    let offY = 0;
+
+    function clampBall(nx, ny){
+      const rc2 = cloth.getBoundingClientRect();
+      const rw2 = wrapper.getBoundingClientRect();
+
+      const minX = (rc2.left - rw2.left);
+      const minY = (rc2.top  - rw2.top );
+      const maxX = (rc2.left - rw2.left) + rc2.width  - diameter;
+      const maxY = (rc2.top  - rw2.top ) + rc2.height - diameter;
+
+      if (nx < minX) nx = minX;
+      if (ny < minY) ny = minY;
+      if (nx > maxX) nx = maxX;
+      if (ny > maxY) ny = maxY;
+
+      ball.style.left = nx + 'px';
+      ball.style.top  = ny + 'px';
+    }
+
+    ball.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      ball.setPointerCapture(e.pointerId);
+      const rb = ball.getBoundingClientRect();
+      offX = e.clientX - rb.left;
+      offY = e.clientY - rb.top;
+    });
+
+    ball.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rw3 = wrapper.getBoundingClientRect();
+      const nx = (e.clientX - rw3.left) - offX;
+      const ny = (e.clientY - rw3.top ) - offY;
+      clampBall(nx, ny);
+    });
+
+    ball.addEventListener('pointerup', () => { dragging = false; });
+    ball.addEventListener('pointercancel', () => { dragging = false; });
+  }
+
+  window.addEventListener('load', initBall);
+
+  // Reset functie
+  function resetTable() {
+    reachedBandD = false;
+    backPrepared = false;
+    phase2 = false;
+    speedAtBandD = null;
+    // Stop eventuele animatie
+    if(window.__tuzulStop){ window.__tuzulStop(); }
+    if (typeof rafId !== 'undefined' && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      vx = 0; vy = 0;
+      vrx = 0; vry = 0;
+      vyx = 0; vyy = 0;
+    }
+
+    // Plaats bal terug naar startpositie
+    initBall();
+
+    // Verberg rode puntje en hover-teksten
+    document.getElementById('red-point').style.display = 'none';
+    document.getElementById('bandA-inner-hover').style.display = 'none';
+    document.getElementById('bandA-hover').style.display = 'none';
+
+    // Verberg Tuzul foutmelding
+    const te = document.getElementById('tuzul-error');
+    if(te) te.style.display = 'none';
+
+    // Reset Tuzul state
+    tuzulVertrek = null;
+    tuzulVertrekBand = null;
+    tuzulAankomst = null;
+
+    // Reset locks
+    locked = false;
+    lockedRed = false;
+    lockedB = false;
+
+    const ha = document.getElementById('bandA-hover');
+    if(ha) ha.style.display = 'none';
+
+    const bh = document.getElementById('bandB-hover');
+    if(bh) bh.style.display = 'none';
+  }
+
+  // Reset knop
+  document.getElementById('resetBtn').addEventListener('click', resetTable);
+
+  // Overige bestaande scripts blijven ongewijzigd
+  function initBandAHover(){
+    const hover = document.getElementById('bandA-hover');
+    const wrapper = document.querySelector('.biljart-wrapper');
+    const cloth = document.querySelector('.cloth');
+    const white = document.getElementById('ball');
+    const labelA = document.getElementById('bandA-zone');
+
+    if(!hover || !wrapper || !cloth || !white || !labelA) return;
+
+    function valueForBall(ball){
+      const rb = ball.getBoundingClientRect();
+      const rc = cloth.getBoundingClientRect();
+      const cx = rb.left + rb.width/2;
+      const maxDist = rc.right - rc.left;
+      const dist = cx - rc.left;
+      let v = (dist / maxDist) * 20;
+      if(v < 0) v = 0;
+      if(v > 20) v = 20;
+      return v.toFixed(1);
+    }
+
+    labelA.addEventListener('mouseenter', () => {
+      hover.style.display = 'block';
+      hover.innerHTML = 'Wit: ' + valueForBall(white);
+    });
+
+    labelA.addEventListener('mouseleave', () => {
+      hover.style.display = 'none';
+    });
+  }
+
+  window.addEventListener('load', initBandAHover);
+
+  let locked = false;
+  let lockedB = false;
+
+  // ===============================
+  // Centrale vertrek-instelling (A of B)
+  // ===============================
+  function setVertrek(band, value){
+    const wrapperEl = document.querySelector('.biljart-wrapper');
+    const clothEl   = document.querySelector('.cloth');
+    const ballEl    = document.getElementById('ball');
+    const hoverEl   = document.getElementById('bandA-hover'); // vaste plek bij band C
+    const bandTopEl = document.querySelector('.dots-top');
+    const bandBHoverEl = document.getElementById('bandB-hover');
+
+    if(!wrapperEl || !clothEl || !ballEl || !hoverEl) return;
+
+    const rw = wrapperEl.getBoundingClientRect();
+    const rc = clothEl.getBoundingClientRect();
+    const d  = ballEl.getBoundingClientRect().width;
+
+    tuzulVertrek = value;
+    tuzulVertrekBand = band;
+
+    locked = true;
+    lockedB = (band === 'B');
+
+    // bereken balpositie
+    let centerX, centerY;
+
+    if(band === 'A'){
+      // band A (linker binnenrand)
+      centerX = rc.left - rw.left;
+      centerY = (rc.top - rw.top) + ((20 - value) * (rc.height / 20));
+      ballEl.style.left = centerX + 'px';
+      ballEl.style.top  = (centerY - d/2) + 'px';
+      hoverEl.style.top = (centerY - 8) + 'px';
+    } else if(band === 'B'){
+      // band B (bovenste binnenrand) - positioneer obv ankers op dots-top
+      centerY = (rc.top - rw.top);
+
+      let anchors = [];
+      if(bandTopEl){
+        anchors = Array.from(bandTopEl.querySelectorAll('.dot'))
+          .map(dot => {
+            const n = dot.querySelector('.dot-number');
+            if(!n || n.textContent === '') return null;
+            const r = dot.getBoundingClientRect();
+            return { value: parseInt(n.textContent,10), x: (r.left + r.width/2) };
+          })
+          .filter(Boolean);
+      }
+
+      if(anchors.length >= 2){
+        // clamp
+        if(value <= anchors[0].value){
+          centerX = anchors[0].x - rw.left;
+        } else if(value >= anchors[anchors.length-1].value){
+          centerX = anchors[anchors.length-1].x - rw.left;
+        } else {
+          let i = 0;
+          for(let j=0;j<anchors.length-1;j++){
+            if(value >= anchors[j].value && value <= anchors[j+1].value){
+              i = j; break;
+            }
+          }
+          const L = anchors[i], R = anchors[i+1];
+          const span = (R.value - L.value) || 1;
+          const ratio = (value - L.value) / span;
+          centerX = (L.x + ratio*(R.x - L.x)) - rw.left;
+        }
+
+        ballEl.style.left = (centerX - d/2) + 'px';
+        ballEl.style.top  = (centerY - d/2) + 'px';
+        hoverEl.style.top = (centerY - 8) + 'px';
+      } else {
+        // als er geen ankers zijn: doe niets
+        return;
+      }
+    }
+
+    // toon vertrek-tekst op vaste plek (bij band C)
+    hoverEl.textContent = 'Vertrek: ' + value;
+    hoverEl.style.display = 'block';
+
+    // band B hover verbergen zodra vertrek vaststaat
+    if(bandBHoverEl) bandBHoverEl.style.display = 'none';
+
+    // als A al vaststaat: mikpunt tonen
+    if(typeof updateMikpunt === 'function') updateMikpunt();
+  }
+
+
+  function initBandADiscrete(){
+    const wrapper = document.querySelector('.biljart-wrapper');
+    const bandOuter = document.querySelector('.band-outer');
+    const cloth = document.querySelector('.cloth');
+    const ball = document.getElementById('ball');
+    const hover = document.getElementById('bandA-hover');
+
+    if(!wrapper || !bandOuter || !cloth || !ball || !hover) return;
+
+    function indexFromY(y){
+      const rc = cloth.getBoundingClientRect();
+      let rel = y - rc.top;
+      if(rel < 0) rel = 0;
+      if(rel > rc.height) rel = rc.height;
+      const step = rc.height / 20;
+      let idx = 20 - Math.floor(rel / step);
+      if(idx < 0) idx = 0;
+      if(idx > 20) idx = 20;
+      return idx;
+    }
+
+    bandOuter.addEventListener('mousemove', (e) => {
+      const rcEx = cloth.getBoundingClientRect();
+      if(e.clientX >= rcEx.left - 20 && e.clientX <= rcEx.left){ return; }
+      if(locked) return;
+
+      const ro = bandOuter.getBoundingClientRect();
+      if(e.clientX > ro.left + 45) {
+        hover.style.display = 'none';
+        return;
+      }
+
+      const idx = indexFromY(e.clientY);
+      tuzulVertrek = idx;
+      const rw = wrapper.getBoundingClientRect();
+      const rc = cloth.getBoundingClientRect();
+      const y = (rc.top - rw.top) + ((20 - idx) * (rc.height / 20));
+
+      hover.style.top = (y - 8) + 'px';
+      hover.style.display = 'block';
+      hover.textContent = 'Vertrek: ' + idx;
+    });
+
+    bandOuter.addEventListener('mouseleave', () => {
+      if(!locked) hover.style.display = 'none';
+    });
+
+    bandOuter.addEventListener('click', (e) => {
+      if(locked) return;
+
+      const ro = bandOuter.getBoundingClientRect();
+      if(e.clientX > ro.left + 45) return;
+
+      const idx = indexFromY(e.clientY);
+
+      setVertrek('A', idx);
+    });
+  }
+
+  window.addEventListener('load', initBandADiscrete);
+
+  let lockedRed = false;
+  function initBandAInnerRedPoint(){
+    const wrapper = document.querySelector('.biljart-wrapper');
+    const cloth = document.querySelector('.cloth');
+    const zone = document.getElementById('bandA-inner-zone');
+    const red = document.getElementById('red-point');
+    const hover = document.getElementById('bandA-inner-hover');
+
+    if(!wrapper || !cloth || !zone || !red || !hover) return;
+
+    let rw = wrapper.getBoundingClientRect();
+    let rc = cloth.getBoundingClientRect();
+    zone.style.left = (rc.left - rw.left - 20) + 'px';
+
+    function indexFromY(clientY){
+      let rel = clientY - rc.top;
+      if(rel < 0) rel = 0;
+      if(rel > rc.height) rel = rc.height;
+      const step = rc.height / 20;
+      let idx = 20 - Math.floor(rel / step);
+      if(idx < 0) idx = 0;
+      if(idx > 20) idx = 20;
+      return idx;
+    }
+
+    function yFromIndex(idx){
+      return (rc.top - rw.top) + ((20 - idx) * (rc.height / 20));
+    }
+
+    function place(idx){
+      const y = yFromIndex(idx);
+      const xCenter = (rc.left - rw.left) - 10;
+
+      red.style.left = (xCenter - 4) + 'px';
+      red.style.top  = (y - 4) + 'px';
+      red.style.display = 'block';
+
+      hover.style.top = (y - 8) + 'px';
+      hover.style.display = 'block';
+      hover.textContent = 'Aankomst: ' + idx;
+    }
+
+    zone.addEventListener('mousemove', (e) => {
+      if(lockedRed) return;
+      const idx = indexFromY(e.clientY);
+      place(idx);
+    });
+
+    zone.addEventListener('mouseleave', () => {
+      if(!lockedRed){
+        red.style.display = 'none';
+        hover.style.display = 'none';
+      }
+    });
+
+    zone.addEventListener('click', (e) => {
+      if(lockedRed) return;
+      const idx = indexFromY(e.clientY);
+      tuzulAankomst = idx;
+      updateMikpunt();
+      place(idx);
+      lockedRed = true;
+    });
+  }
+
+  window.addEventListener('load', initBandAInnerRedPoint);
+
+  // STOTEN NAAR BAND C
+  (function(){
+    // Tuzul-constructiesnelheid (rustige terugloop)
+const BACK_SPEED = 4;
+
+const SPEED = 10;
+    const DEMPING = 0.995;
+    let vx = 0, vy = 0, rafId = null;
+
+    // Extra ballen (rood/geel) snelheden
+    let vrx = 0, vry = 0;
+    let vyx = 0, vyy = 0;
+    let justHitBandC = false; // voorkomt plakken aan band C
+
+
+    // Elastische botsing (gelijke massa) tussen twee ballen.
+    // Retourneert {avx,avy,bvx,bvy,sepAx,sepAy,sepBx,sepBy} of null als geen botsing.
+    function resolveBallCollision(ax, ay, avx, avy, bx, by, bvx, bvy, radius){
+      const dx = bx - ax;
+      const dy = by - ay;
+      const dist = Math.hypot(dx, dy);
+      const minDist = radius * 2;
+      if(dist === 0 || dist >= minDist) return null;
+
+      const nx = dx / dist;
+      const ny = dy / dist;
+
+      // Relatieve snelheid langs normaal
+      const rvx = avx - bvx;
+      const rvy = avy - bvy;
+      const velAlongNormal = rvx * nx + rvy * ny;
+
+      // Alleen oplossen als ze naar elkaar toe bewegen
+      if(velAlongNormal >= 0) return null;
+
+      // Voor gelijke massa's en perfecte elasticiteit wisselen componenten langs normaal
+      const j = -velAlongNormal; // impulse magnitude (e=1, m=1)
+      const navx = avx + (-j) * nx;
+      const navy = avy + (-j) * ny;
+      const nbvx = bvx + ( j) * nx;
+      const nbvy = bvy + ( j) * ny;
+
+      // Overlap-correctie: duw uit elkaar (50/50)
+      const overlap = minDist - dist;
+      const sepAx = -nx * (overlap/2);
+      const sepAy = -ny * (overlap/2);
+      const sepBx =  nx * (overlap/2);
+      const sepBy =  ny * (overlap/2);
+
+      return {avx:navx, avy:navy, bvx:nbvx, bvy:nbvy, sepAx, sepAy, sepBx, sepBy};
+    }
+
+    function clampBallToCloth(x, y, d, b){
+      if(x < b.minX) x = b.minX;
+      if(y < b.minY) y = b.minY;
+      if(x > b.maxX - d) x = b.maxX - d;
+      if(y > b.maxY - d) y = b.maxY - d;
+      return {x, y};
+    }
+
+    function bounds(){
+      const w=document.querySelector('.biljart-wrapper').getBoundingClientRect();
+      const c=document.querySelector('.cloth').getBoundingClientRect();
+      return {minX:c.left-w.left,minY:c.top-w.top,maxX:c.right-w.left,maxY:c.bottom-w.top};
+    }
+
+    function stop(){
+      vx=0; vy=0;
+      vrx=0; vry=0;
+      vyx=0; vyy=0;
+      if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+    }
+
+    // Expose stop() zodat Reset de animatie gegarandeerd stopt (zonder bestaande UI/logic te wijzigen)
+    window.__tuzulStop = stop;
+
+    function step(){
+      const ball=document.getElementById('ball');
+      const d=ball.getBoundingClientRect().width;
+      const b=bounds();
+      let x=parseFloat(ball.style.left), y=parseFloat(ball.style.top);
+      
+      // TUZUL stap 2b: activeer terugloop D -> A
+      if (!phase2 && reachedBandD && backPrepared) {
+        phase2 = true;
+        const len = Math.hypot(backDx, backDy) || 1;
+        vx = BACK_SPEED * (backDx / len);
+        vy = BACK_SPEED * (backDy / len);
+      }
+
+      // TUZUL stap 2b: lineair naar aankomstpunt A (geen reflecties)
+      if (phase2) {
+        x += vx;
+        y += vy;
+
+        const wrapper = document.querySelector('.biljart-wrapper').getBoundingClientRect();
+        const cloth   = document.querySelector('.cloth').getBoundingClientRect();
+        const ax = (cloth.left - wrapper.left);
+        const ay = (cloth.top - wrapper.top)
+                 + ((20 - tuzulAankomst) * (cloth.height / 20));
+
+        const cx = x + d / 2;
+        const cy = y + d / 2;
+
+        if (Math.hypot(ax - cx, ay - cy) <= SPEED) {
+          ball.style.left = (ax - d / 2) + 'px';
+          ball.style.top  = (ay - d / 2) + 'px';
+          stop();
+          return;
+        }
+      }
+
+      x+=vx; y+=vy;
+     if(x>=b.maxX-d){
+  x = b.maxX - d - 1; // 🔧 1px los van band (anti-plak)
+  
+  const sp = Math.hypot(vx, vy);
+
+  const vxM = -vx;
+  const vyM =  vy;
+
+  const phi = Math.atan2(vyM, -vxM);
+  const eff = (effectLevel * 7 * Math.PI / 180);
+
+  let phiOut = (phi >= 0 ? 1 : -1) * (Math.abs(phi) + eff);
+
+  const maxPhi = (Math.PI/2) - 0.001;
+  if (phiOut >  maxPhi) phiOut =  maxPhi;
+  if (phiOut < -maxPhi) phiOut = -maxPhi;
+
+  // 🔧 minimale terugslag garanderen
+  const minSpeed = 0.8;
+  vx = -Math.max(Math.abs(Math.cos(phiOut) * sp), minSpeed);
+  vy =  Math.sin(phiOut) * sp;
+
+// 🔒 GARANTIE: wit mag nooit richting band blijven bewegen
+if(vx >= 0) vx = -Math.max(Math.abs(vx), 0.8);
+
+
+  justHitBandC = true;
+}
+
+
+
+      if(x<=b.minX){ x=b.minX; vx=-vx; }
+      if(y>=b.maxY-d){ if(!reachedBandD){ reachedBandD = true; } y=b.maxY-d; vy=-vy; }
+      if(y<=b.minY){ y=b.minY; vy=-vy; }
+
+      vx*=DEMPING; vy*=DEMPING;
+      if(Math.abs(vx)<0.1 && Math.abs(vy)<0.1 && Math.abs(vrx)<0.1 && Math.abs(vry)<0.1 && Math.abs(vyx)<0.1 && Math.abs(vyy)<0.1){ stop(); return; }
+
+      ball.style.left=x+'px';
+      ball.style.top=y+'px';
+
+      // === Bal-botsingen & beweging rood/geel (toegevoegd; layout en Tuzul-logica ongewijzigd) ===
+      const red = document.getElementById('ball-red');
+      const yellow = document.getElementById('ball-yellow');
+      const radius = d / 2;
+
+      // beweeg rood/geel met hun eigen snelheid
+      if(red){
+        let rx = parseFloat(red.style.left); if(Number.isNaN(rx)) rx = 0;
+        let ry = parseFloat(red.style.top);  if(Number.isNaN(ry)) ry = 0;
+        rx += vrx; ry += vry;
+
+        // reflecties tegen banden (zelfde bounds als wit)
+        if(rx <= b.minX){ rx = b.minX; vrx = -vrx; }
+        if(ry <= b.minY){ ry = b.minY; vry = -vry; }
+        if(rx >= b.maxX - d){ rx = b.maxX - d; vrx = -vrx; }
+        if(ry >= b.maxY - d){ ry = b.maxY - d; vry = -vry; }
+
+        red.style.left = rx + 'px';
+        red.style.top  = ry + 'px';
+      }
+      if(yellow){
+        let yx0 = parseFloat(yellow.style.left); if(Number.isNaN(yx0)) yx0 = 0;
+        let yy0 = parseFloat(yellow.style.top);  if(Number.isNaN(yy0)) yy0 = 0;
+        yx0 += vyx; yy0 += vyy;
+
+        if(yx0 <= b.minX){ yx0 = b.minX; vyx = -vyx; }
+        if(yy0 <= b.minY){ yy0 = b.minY; vyy = -vyy; }
+        if(yx0 >= b.maxX - d){ yx0 = b.maxX - d; vyx = -vyx; }
+        if(yy0 >= b.maxY - d){ yy0 = b.maxY - d; vyy = -vyy; }
+
+        yellow.style.left = yx0 + 'px';
+        yellow.style.top  = yy0 + 'px';
+      }
+
+     if(justHitBandC){
+       justHitBandC = false;
+       rafId = requestAnimationFrame(step);
+      return;
+      }
+
+
+
+      // resolve collisions: wit<->rood, wit<->geel, rood<->geel
+      function getCenter(el){
+        const ex = parseFloat(el.style.left) || 0;
+        const ey = parseFloat(el.style.top)  || 0;
+        return {cx: ex + radius, cy: ey + radius, x: ex, y: ey};
+      }
+
+      // update white style again if separation changes x/y
+      function syncWhite(){
+        ball.style.left = x + 'px';
+        ball.style.top  = y + 'px';
+      }
+
+      const wC = {cx: x + radius, cy: y + radius};
+
+      if(red){
+        const rC = getCenter(red);
+        const resWR = resolveBallCollision(wC.cx, wC.cy, vx, vy, rC.cx, rC.cy, vrx, vry, radius);
+        if(resWR){
+          vx = resWR.avx; vy = resWR.avy;
+          vrx = resWR.bvx; vry = resWR.bvy;
+
+          x += resWR.sepAx; y += resWR.sepAy;
+          let rx = rC.x + resWR.sepBx;
+          let ry = rC.y + resWR.sepBy;
+          const cl = clampBallToCloth(rx, ry, d, b);
+          red.style.left = cl.x + 'px';
+          red.style.top  = cl.y + 'px';
+          syncWhite();
+          wC.cx = x + radius; wC.cy = y + radius;
+        }
+      }
+
+      if(yellow){
+        const yC = getCenter(yellow);
+        const resWY = resolveBallCollision(wC.cx, wC.cy, vx, vy, yC.cx, yC.cy, vyx, vyy, radius);
+        if(resWY){
+          vx = resWY.avx; vy = resWY.avy;
+          vyx = resWY.bvx; vyy = resWY.bvy;
+
+          x += resWY.sepAx; y += resWY.sepAy;
+          let yx1 = yC.x + resWY.sepBx;
+          let yy1 = yC.y + resWY.sepBy;
+          const cl = clampBallToCloth(yx1, yy1, d, b);
+          yellow.style.left = cl.x + 'px';
+          yellow.style.top  = cl.y + 'px';
+          syncWhite();
+          wC.cx = x + radius; wC.cy = y + radius;
+        }
+      }
+
+      if(red && yellow){
+        const rC = getCenter(red);
+        const yC = getCenter(yellow);
+        const resRY = resolveBallCollision(rC.cx, rC.cy, vrx, vry, yC.cx, yC.cy, vyx, vyy, radius);
+        if(resRY){
+          vrx = resRY.avx; vry = resRY.avy;
+          vyx = resRY.bvx; vyy = resRY.bvy;
+
+          let rx = rC.x + resRY.sepAx;
+          let ry = rC.y + resRY.sepAy;
+          let yx2 = yC.x + resRY.sepBx;
+          let yy2 = yC.y + resRY.sepBy;
+          const cr = clampBallToCloth(rx, ry, d, b);
+          const cy = clampBallToCloth(yx2, yy2, d, b);
+          red.style.left = cr.x + 'px';
+          red.style.top  = cr.y + 'px';
+          yellow.style.left = cy.x + 'px';
+          yellow.style.top  = cy.y + 'px';
+        }
+      }
+
+      // demping voor rood/geel (zelfde als wit)
+      vrx *= DEMPING; vry *= DEMPING;
+      vyx *= DEMPING; vyy *= DEMPING;
+
+      
+      // TUZUL stap 2a: voorbereiden vector D -> A (losstaand, geen gedrag)
+      if (reachedBandD && !backPrepared && tuzulAankomst !== null) {
+        const wrapper = document.querySelector('.biljart-wrapper').getBoundingClientRect();
+        const cloth   = document.querySelector('.cloth').getBoundingClientRect();
+
+        // aankomstpunt A op band A
+        const ax = (cloth.left - wrapper.left);
+        const ay = (cloth.top - wrapper.top)
+                 + ((20 - tuzulAankomst) * (cloth.height / 20));
+
+        // huidige balpositie (centrum)
+        const cx = x + d / 2;
+        const cy = y + d / 2;
+
+        backDx = ax - cx;
+        backDy = ay - cy;
+        backPrepared = true;
+      }
+
+rafId=requestAnimationFrame(step);
+    }
+
+    window.addEventListener('load', () => {
+      const btn=document.getElementById('stootBtn');
+      const inp=document.getElementById('bandCInput');
+      if(!btn || !inp) return;
+
+      btn.addEventListener('click', () => {
+        // === TUZUL GUARD (nieuw) ===
+        const error = document.getElementById('tuzul-error');
+        if(error) error.style.display = 'none';
+
+        if(tuzulVertrek !== null && tuzulAankomst !== null){
+          const M = (tuzulVertrek - tuzulAankomst) + (effectLevel * 5);
+          if(M < 0){
+            if(error) error.style.display = 'block';
+            return;
+          }
+          inp.value = M;
+        }
+
+        const val=parseFloat(inp.value);
+        if(isNaN(val) || val<0 || val>40) return;
+
+        stop(); // stop eventuele vorige animatie
+
+        const ball=document.getElementById('ball');
+        const d=ball.getBoundingClientRect().width;
+        const b=bounds();
+        const cx=parseFloat(ball.style.left)+d/2;
+        const cy=parseFloat(ball.style.top)+d/2;
+
+        const ty=b.minY+(1-(val/40))*(b.maxY-b.minY);
+        const tx=b.maxX-d/2;
+        const dx=tx-cx, dy=ty-cy;
+        const len=Math.hypot(dx,dy)||1;
+
+        vx=SPEED*(dx/len);
+        vy=SPEED*(dy/len);
+        rafId=requestAnimationFrame(step);
+      });
+    });
+  })();
+
+// ===============================
+// Band B hover – Tuzul continu (robuste listener op wrapper)
+// ===============================
+function initBandBHover(){
+  const wrapper = document.querySelector('.biljart-wrapper');
+  const band = document.querySelector('.dots-top');
+  const hover = document.getElementById('bandB-hover');
+  if(!wrapper || !band || !hover) return;
+
+  function getAnchors(){
+    return Array.from(band.querySelectorAll('.dot'))
+      .map(d => {
+        const n = d.querySelector('.dot-number');
+        if(!n || n.textContent === '') return null;
+        const r = d.getBoundingClientRect();
+        return { value: parseInt(n.textContent,10), x: r.left + r.width/2 };
+      })
+      .filter(Boolean);
+  }
+
+  function inBandBZone(clientY){
+    const r = band.getBoundingClientRect();
+    // kleine marge zodat je niet pixel-perfect hoeft te zijn
+    const pad = 8;
+    return clientY >= (r.top - pad) && clientY <= (r.bottom + pad);
+  }
+
+  wrapper.addEventListener('mousemove', (e) => {
+    if(locked) return;
+    if(!inBandBZone(e.clientY)){
+      hover.style.display = 'none';
+      return;
+    }
+
+    const dots = getAnchors();
+    if(dots.length < 2){
+      hover.style.display = 'none';
+      return;
+    }
+
+    const x = e.clientX;
+
+    // clamp buiten bereik
+    if(x <= dots[0].x){
+      hover.textContent = dots[0].value;
+    } else if(x >= dots[dots.length-1].x){
+      hover.textContent = dots[dots.length-1].value;
+    } else {
+      let i = 0;
+      for(let j=0;j<dots.length-1;j++){
+        if(x >= dots[j].x && x < dots[j+1].x){ i=j; break; }
+      }
+      const L = dots[i], R = dots[i+1];
+      const ratio = Math.max(0, Math.min(1, (x - L.x) / (R.x - L.x)));
+      const value = L.value + Math.round(ratio * (R.value - L.value));
+      hover.textContent = value;
+    }
+
+    const rw = wrapper.getBoundingClientRect();
+    const br = band.getBoundingClientRect();
+
+    // positioneer hover boven band B, nabij cursor
+    hover.style.left = (e.clientX - rw.left - 10) + 'px';
+    hover.style.top  = (br.top - rw.top - 26) + 'px';
+    hover.style.display = 'block';
+  });
+
+  
+
+  // Klik op band B om vertrekpunt V vast te zetten (band B)
+  wrapper.addEventListener('click', (e) => {
+    if(locked) return; // vertrek al vast (A of B)
+    if(!inBandBZone(e.clientY)) return;
+
+    const dots = getAnchors();
+    if(dots.length < 2) return;
+
+    const x = e.clientX;
+    let value;
+    if(x <= dots[0].x){
+      value = dots[0].value;
+    } else if(x >= dots[dots.length-1].x){
+      value = dots[dots.length-1].value;
+    } else {
+      let i = 0;
+      for(let j=0;j<dots.length-1;j++){
+        if(x >= dots[j].x && x < dots[j+1].x){ i=j; break; }
+      }
+      const L = dots[i], R = dots[i+1];
+      const ratio = Math.max(0, Math.min(1, (x - L.x) / (R.x - L.x)));
+      value = L.value + Math.round(ratio * (R.value - L.value));
+    }
+
+    setVertrek('B', value);
+
+    // Als A al vaststaat: mikpunt tonen
+    if(typeof updateMikpunt === 'function') updateMikpunt();
+  });
+
+
+  wrapper.addEventListener('mouseleave', () => {
+    hover.style.display = 'none';
+  });
+
+  window.addEventListener('resize', () => { hover.style.display = 'none'; });
+}
+
+window.addEventListener('load', initBandBHover);
+
+
+// === Tuzul mikpunt visualisatie (passief) ===
+function updateMikpunt(){
+  if(tuzulVertrek === null || tuzulAankomst === null) return;
+
+  const M = (tuzulVertrek - tuzulAankomst) + (effectLevel * 5);
+  if(M < 0) return;
+
+  const wrapper = document.querySelector('.biljart-wrapper').getBoundingClientRect();
+  const cloth   = document.querySelector('.cloth').getBoundingClientRect();
+  const marker  = document.getElementById('mikpunt-marker');
+  if(!marker) return;
+
+  const x = (cloth.right - wrapper.left) + 6;
+  const y = (cloth.top - wrapper.top) + ((40 - M) / 40) * cloth.height;
+
+  marker.style.left = (x - 5) + 'px';
+  marker.style.top  = (y - 5) + 'px';
+  marker.style.display = 'block';
+}
+
+// verberg bij reset
+(function(){
+  const _reset = resetTable;
+  resetTable = function(){
+    _reset();
+    const m = document.getElementById('mikpunt-marker');
+    if(m) m.style.display = 'none';
+  };
+})();
+</script>
+
+
+</body>
+</html>
+<script>
+(function(){
+  const ei = document.getElementById('effectInput');
+  if(!ei) return;
+  ei.addEventListener('change', function(){
+    effectLevel = Math.max(0, Math.min(3, parseInt(this.value || 0)));
+    if(typeof updateMikpunt === 'function'){
+      updateMikpunt();
+    }
+  });
+})();
+</script>
+
+<script>
+// === STAP 2: VISUEEL EFFECT NA BAND C ===
+(function(){
+  if(typeof applyVisualEffectAfterC === 'function') return;
+
+  window.applyVisualEffectAfterC = function(dx, dy){
+    if(!window.effectLevel || effectLevel === 0){
+      return {dx, dy};
+    }
+    const angleDeg = effectLevel * 7;
+    const angleRad = angleDeg * Math.PI / 180;
+    const cosA = Math.cos(angleRad);
+    const sinA = Math.sin(angleRad);
+    return {
+      dx: dx * cosA - dy * sinA,
+      dy: dx * sinA + dy * cosA
+    };
+  };
+})();
+</script>
+
+
+<script>
+/* === PATCH: Reset mikpunt naar 20 + marker terugzetten; mikpuntwaarde pas na Aankomst (rode stip) === */
+(function(){
+  function setMarkerForM(mVal){
+    const wrapperEl = document.querySelector('.biljart-wrapper');
+    const clothEl   = document.querySelector('.cloth');
+    const marker    = document.getElementById('mikpunt-marker');
+    if(!wrapperEl || !clothEl || !marker) return;
+
+    const wrapper = wrapperEl.getBoundingClientRect();
+    const cloth   = clothEl.getBoundingClientRect();
+
+    // zelfde formule als in updateMikpunt(): y = ((40 - M)/40) * cloth.height
+    const x = (cloth.right - wrapper.left) + 6;
+    const y = (cloth.top - wrapper.top) + ((40 - mVal) / 40) * cloth.height;
+
+    marker.style.left = (x - 5) + 'px';
+    marker.style.top  = (y - 5) + 'px';
+    marker.style.display = 'block';
+  }
+
+  function setMikpuntValue(val){
+    const inp = document.getElementById('bandCInput');
+    if(inp) inp.value = String(val);
+  }
+
+  window.addEventListener('load', function(){
+    // 1) Reset: mikpunt terug naar 20 + marker terug en zichtbaar
+    const resetBtn = document.getElementById('resetBtn');
+    if(resetBtn){
+      resetBtn.addEventListener('click', function(){
+        // laat eerst jouw bestaande resetTable() lopen
+        setTimeout(function(){
+          setMikpuntValue(20);
+          setMarkerForM(20);
+        }, 0);
+      }, false);
+    }
+
+    // 2) Mikpunt (cijfers) pas zetten NA aankomst (rode stip click)
+    const aankomstZone = document.getElementById('bandA-inner-zone');
+    if(aankomstZone){
+      aankomstZone.addEventListener('click', function(){
+        // laat eerst jouw bestaande aankomst-click de state zetten
+        setTimeout(function(){
+          if(typeof tuzulVertrek !== 'undefined' && typeof tuzulAankomst !== 'undefined'
+             && tuzulVertrek !== null && tuzulAankomst !== null){
+            const M = (tuzulVertrek - tuzulAankomst) + (effectLevel * 5);
+            if(M >= 0){
+              setMikpuntValue(M);
+              // marker berekenen via bestaande functie indien aanwezig
+              if(typeof updateMikpunt === 'function'){
+                updateMikpunt();
+              } else {
+                setMarkerForM(M);
+              }
+            }
+          }
+        }, 0);
+      }, false);
+    }
+  });
+})();
+</script>
